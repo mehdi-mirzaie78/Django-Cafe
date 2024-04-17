@@ -3,6 +3,7 @@ import { AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
 import { RegisterCompleteFormData } from "../components/RegisterCompleteForm";
 import APIClient from "../services/apiClient";
+import useAuthQueryStore from "../store/authStore";
 
 const apiClient = new APIClient("accounts/auth/register/complete/");
 
@@ -14,6 +15,7 @@ type RequestBody = RegisterCompleteFormData & Data;
 
 const useRegisterComplete = () => {
   const navigate = useNavigate();
+  const setAuthQuery = useAuthQueryStore((s) => s.setAuthQuery);
 
   return useMutation<any, AxiosError, RequestBody>({
     mutationKey: ["register-complete"],
@@ -21,10 +23,7 @@ const useRegisterComplete = () => {
     onSuccess: (data) => {
       localStorage.removeItem("registerInfo");
       const { accessToken, refreshToken, firstName, lastName } = data;
-      localStorage.setItem(
-        "userInfo",
-        JSON.stringify({ accessToken, refreshToken, firstName, lastName })
-      );
+      setAuthQuery({ accessToken, refreshToken, firstName, lastName });
       navigate("/");
     },
   });
