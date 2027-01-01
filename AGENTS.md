@@ -16,7 +16,7 @@ Load the focused doc matching your task instead of scanning the whole repo:
 | Django apps, models, DRF APIs, auth, settings, DB, fixtures | `docs/backend.md` |
 | Database schema & entity relationships (Mermaid ERD) | `docs/erd.md` |
 | React pages, Chakra UI, React Query hooks, Zustand, Vite, TS | `docs/frontend.md` |
-| Branches, GitHub issues/PRs, `gh` CLI, security/fixture rules | `docs/workflow.md` |
+| Branches, commits, GitHub issues/PRs, `gh` CLI, security/fixture rules | `docs/workflow.md` |
 
 ## Non-Negotiable Rules
 1. **Never commit secrets or real user data** — `backend/.env`, `backend/db.sqlite3`, `backend/media/`, and full `manage.py dumpdata` (which dumps `accounts.user`, `sessions.session`, `admin.logentry`) must stay out of Git. Never commit signed S3 URLs (`?AWSAccessKeyId=...`).

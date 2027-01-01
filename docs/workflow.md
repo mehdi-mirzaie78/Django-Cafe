@@ -12,6 +12,18 @@
 | `#4` | Likes, Reviews, Coupons & Reservations | `feat/phase-4-engagement` |
 | `#5` | Tests, Docker, CI & Docs | `chore/phase-5-tests-devops` |
 
+## Commit Convention
+Use Conventional Commits with `<type>(<area>): <summary>` (and an optional blank-line-separated bulleted body for multi-part changes):
+- **Types:** `feat`, `fix`, `chore`, `docs`, `refactor`, `test`
+- **Area:** e.g. `backend:orders`, `frontend:profile`, `backend:env`, `repo`, `ci`
+- **Multi-item example:**
+  ```text
+  feat(frontend:admin): add product stock controls
+
+  - Add inline stock editor to product table
+  - Validate non-negative stock values before submit
+  ```
+
 ## GitHub CLI (`gh`) Helpers
 - List issues: `gh issue list`
 - View issue: `gh issue view <number>`
