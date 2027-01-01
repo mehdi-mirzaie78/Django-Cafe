@@ -156,6 +156,7 @@ class Order(BaseModel):
         verbose_name=_("Phone"),
         validators=[phone_regex_validator],
     )
+    note = models.TextField(null=True, blank=True, verbose_name=_("Note"))
     transaction_code = models.CharField(
         max_length=255, verbose_name=_("Transaction Code")
     )
