@@ -13,19 +13,40 @@ interface CartQueryStore {
   resetCartQuery: () => void;
 }
 
+const emptyCart: CartQuery = { id: "", items: [], totalPrice: 0 };
+
+const loadCartQuery = (): CartQuery => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("cart") || "{}");
+    if (parsed && typeof parsed === "object") {
+      return {
+        id: typeof parsed.id === "string" ? parsed.id : "",
+        items: Array.isArray(parsed.items) ? parsed.items : [],
+        totalPrice: Number(parsed.totalPrice) || 0,
+      };
+    }
+  } catch {
+    // Ignore malformed localStorage value
+  }
+  return emptyCart;
+};
+
 const useCartQueryStore = create<CartQueryStore>((set) => ({
-  cartQuery: JSON.parse(localStorage.getItem("cart") || "{}"),
+  cartQuery: loadCartQuery(),
   setCartQuery: (cartQuery: CartQuery) =>
-    set((store) => {
-      store.cartQuery = cartQuery;
-      localStorage.setItem("cart", JSON.stringify(store.cartQuery));
-      return { cartQuery: store.cartQuery };
+    set(() => {
+      const normalized: CartQuery = {
+        id: cartQuery?.id || "",
+        items: Array.isArray(cartQuery?.items) ? cartQuery.items : [],
+        totalPrice: Number(cartQuery?.totalPrice) || 0,
+      };
+      localStorage.setItem("cart", JSON.stringify(normalized));
+      return { cartQuery: normalized };
     }),
   resetCartQuery: () =>
-    set((store) => {
-      store.cartQuery = { id: "", items: [], totalPrice: 0 };
+    set(() => {
       localStorage.removeItem("cart");
-      return { cartQuery: store.cartQuery };
+      return { cartQuery: emptyCart };
     }),
 }));
 

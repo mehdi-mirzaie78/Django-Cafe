@@ -27,11 +27,11 @@ interface Props {
 
 const ProductCard = ({ product }: Props) => {
   const cartQuery = useCartQueryStore((s) => s.cartQuery);
-  const { mutate: addToCart } = useAddToCart();
-  const { mutate: updateCartItem, error: updateError } = useUpdateCartItem();
+  const { mutate: addToCart, isLoading: isAdding } = useAddToCart();
+  const { mutate: updateCartItem } = useUpdateCartItem();
   const { mutate: removeCartItem } = useRemoveCartItem();
 
-  const productInCart = cartQuery.items?.filter(
+  const cartItem = cartQuery.items?.find(
     (item) => item.product.id === product.id
   );
 
@@ -40,6 +40,23 @@ const ProductCard = ({ product }: Props) => {
     isClosable: true,
     icon: <BiCart size={20} />,
   });
+
+  const handleAdd = () => {
+    addToCart(product.id, {
+      onSuccess: () => {
+        toast({
+          title: `${product.name} added to your cart`,
+          status: "success",
+        });
+      },
+      onError: () => {
+        toast({
+          title: `Could not add ${product.name} to your cart`,
+          status: "error",
+        });
+      },
+    });
+  };
 
   return (
     <Card
@@ -50,7 +67,7 @@ const ProductCard = ({ product }: Props) => {
       color={useColorModeValue("gray.900", "gray.50")}
     >
       <Link to={"/products/" + product.slug} style={{ height: "18rem" }}>
-        {product.discount !== 0 && (
+        {product.discount > 0 && (
           <Badge
             bg={useColorModeValue("gray.100", "gray.700")}
             top={"0"}
@@ -65,7 +82,8 @@ const ProductCard = ({ product }: Props) => {
           </Badge>
         )}
         <Image
-          src={product.media[0].file}
+          src={product.media?.[0]?.file}
+          alt={product.name}
           height="100%"
           width="100%"
           objectFit={"cover"}
@@ -81,7 +99,7 @@ const ProductCard = ({ product }: Props) => {
             <Link to={"/products/" + product.slug}>{product.name}</Link>
           </Heading>
           <HStack spacing={0}>
-            {product.discount && (
+            {product.discount > 0 && (
               <Badge
                 bg={"none"}
                 as="s"
@@ -111,7 +129,7 @@ const ProductCard = ({ product }: Props) => {
         </Text>
 
         <HStack marginTop={{ base: 3, md: 3 }} justifyContent={"space-between"}>
-          <Rating value={product.rating} />
+          <Rating value={Number(product.rating)} />
           {product.stock === 0 ? (
             <Badge
               bg="none"
@@ -122,15 +140,11 @@ const ProductCard = ({ product }: Props) => {
             >
               Out of Stock
             </Badge>
-          ) : productInCart?.length === 0 ? (
+          ) : !cartItem ? (
             <Button
-              onClick={() => {
-                toast({
-                  title: `${product.name} added to your cart`,
-                  status: "success",
-                });
-                addToCart(product.id);
-              }}
+              type="button"
+              onClick={handleAdd}
+              isLoading={isAdding}
               colorScheme="blue"
               size={{ base: "xs", md: "sm" }}
             >
@@ -139,16 +153,14 @@ const ProductCard = ({ product }: Props) => {
               </HStack>
             </Button>
           ) : (
-            productInCart?.length > 0 && (
-              <IncDecCartItem
-                item={productInCart[0]}
-                handleUpdateCartItem={updateCartItem}
-                handleRemoveCartItem={removeCartItem}
-                justify="end"
-              />
-            )
+            <IncDecCartItem
+              item={cartItem}
+              maxQuantity={product.stock}
+              handleUpdateCartItem={updateCartItem}
+              handleRemoveCartItem={removeCartItem}
+              justify="end"
+            />
           )}
-          )
         </HStack>
       </CardBody>
     </Card>

@@ -1,5 +1,7 @@
+from uuid import UUID
 from django.db.models import F
 from django.utils.translation import gettext_lazy as _
+from rest_framework.exceptions import NotFound
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
@@ -88,6 +90,17 @@ class CartViewSet(CreateRetrieveDestroyViewSet):
 )
 class CartItemViewSet(ModelViewSet):
     http_method_names = ["get", "post", "patch", "delete"]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        cart_pk = self.kwargs.get("cart_pk")
+        if cart_pk:
+            try:
+                UUID(str(cart_pk))
+            except ValueError:
+                raise NotFound("Cart not found.")
+            if not Cart.objects.filter(pk=cart_pk).exists():
+                raise NotFound("Cart not found.")
 
     def get_serializer_context(self):
         return {"cart_id": self.kwargs["cart_pk"], "pk": self.kwargs.get("pk")}

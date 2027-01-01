@@ -63,9 +63,15 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         product = Product.objects.get(pk=data["product_id"])
-        if product.stock < data["quantity"]:
+        existing_item = CartItem.objects.filter(
+            cart_id=self.context["cart_id"], product_id=data["product_id"]
+        ).first()
+        requested_quantity = data["quantity"] + (
+            existing_item.quantity if existing_item else 0
+        )
+        if product.stock < requested_quantity:
             raise serializers.ValidationError(
-                f"Product {product.name}'s stock: {product.stock} is less than {data['quantity']}"
+                f"Product {product.name}'s stock: {product.stock} is less than {requested_quantity}"
             )
         return data
 
