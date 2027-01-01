@@ -35,6 +35,14 @@ export class PrivateAPIClient<T> {
   patch = async (data: object) => {
     return this.axios.patch<T>(this.endpoint, data).then((res) => res.data);
   };
+
+  delete = async (id?: number | string) => {
+    if (id)
+      return this.axios
+        .delete<T>(this.endpoint + "/" + id + "/")
+        .then((res) => res.data);
+    return this.axios.delete<T>(this.endpoint).then((res) => res.data);
+  };
 }
 
 export default PrivateAPIClient;

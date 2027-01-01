@@ -24,7 +24,7 @@ from .serializers import (
     TableSerializer,
     UpdateCartItemSerializer,
 )
-from .models import Cart, CartItem, Order, Table
+from .models import Cart, CartItem, Order, Status, Table
 
 
 @extend_schema(auth=[{}])
@@ -174,7 +174,7 @@ class OrderPaymentView(APIView):
         return (
             Order.objects.select_related("user", "status", "table")
             .prefetch_related("order_items__product")
-            .filter(user=self.request.user, is_paid=False)
+            .filter(user=self.request.user, is_paid=False, is_deleted=False)
         )
 
     def get_object(self, pk):
@@ -193,7 +193,9 @@ class OrderPaymentView(APIView):
             raise OrderItemRemovedException()
 
         if order.order_items.all().count() == 0:
-            order.delete()
+            order.status = Status.get_default(Status.CANCELLED)
+            order.is_active = False
+            order.logical_delete()
             raise OrderNotFoundException()
 
         serializer = self.serializer_class(order)
@@ -206,3 +208,13 @@ class OrderPaymentView(APIView):
         order = serializer.save()
         serializer = OrderSerializer(order)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        order = self.get_object(pk)
+        order.status = Status.get_default(Status.CANCELLED)
+        order.is_active = False
+        order.logical_delete()
+        return Response(
+            {"detail": _("Order cancelled successfully.")},
+            status=status.HTTP_200_OK,
+        )
