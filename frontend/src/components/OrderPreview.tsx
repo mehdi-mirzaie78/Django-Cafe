@@ -25,11 +25,30 @@ const OrderPreview = ({ order }: Props) => {
   const bg = useColorModeValue("gray.50", "gray.800");
   return (
     <VStack w={"100%"} spacing={10} mb={5}>
-      <HStack spacing={4} justifyContent={"space-between"} w="90%">
+      <HStack spacing={4} justifyContent={"space-between"} w="90%" wrap="wrap">
         <Heading as="h2">Order: #{order.id}</Heading>
-        <Badge fontSize={"x-large"} px={2} py={1} borderRadius={5}>
-          {!order.isPaid ? "Unpaid" : "Paid"}
-        </Badge>
+        <HStack spacing={2}>
+          {order.status && (
+            <Badge
+              colorScheme="blue"
+              fontSize={"large"}
+              px={2}
+              py={1}
+              borderRadius={5}
+            >
+              {order.status}
+            </Badge>
+          )}
+          <Badge
+            colorScheme={order.isPaid ? "green" : "orange"}
+            fontSize={"large"}
+            px={2}
+            py={1}
+            borderRadius={5}
+          >
+            {!order.isPaid ? "Unpaid" : "Paid"}
+          </Badge>
+        </HStack>
       </HStack>
 
       {/* Table */}
@@ -131,9 +150,11 @@ const OrderPreview = ({ order }: Props) => {
                 </Text>
               </Td>
 
-              <Td textAlign="center">{order.discount}</Td>
+              <Td textAlign="center">
+                {order.discount > 0 ? `${order.discount}%` : "-"}
+              </Td>
               <Td textAlign="center" fontWeight={"bold"}>
-                <Text>$ {order.totalPrice.toFixed(2)}</Text>
+                <Text>$ {Number(order.totalPrice).toFixed(2)}</Text>
               </Td>
             </Tr>
           </Tbody>

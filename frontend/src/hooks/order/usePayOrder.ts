@@ -1,26 +1,30 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
+import Order from "../../entities/Order";
 import PrivateAPIClient from "../../services/privateAPIClient";
 import usePaymentQueryStore from "../../store/paymentStore";
 
-export interface PaymentResult {
-  paymentStatus: boolean;
-  transactionCode: string;
+export interface PaymentRequest {
+  paymentMethod?: string;
 }
 
 const usePayOrder = (orderId: number) => {
   const navigate = useNavigate();
-  const privateApiClient = new PrivateAPIClient(`orders/${orderId}/payment/`);
+  const queryClient = useQueryClient();
+  const privateApiClient = new PrivateAPIClient<Order>(
+    `/orders/${orderId}/payment/`
+  );
   const resetPaymentQuery = usePaymentQueryStore((s) => s.resetPaymentQuery);
 
-  return useMutation<any, AxiosError, PaymentResult>({
-    mutationKey: ["payOrder"],
-    mutationFn: (paymentResult: PaymentResult) =>
-      privateApiClient.patch(paymentResult),
-    onSuccess: () => {
+  return useMutation<Order, AxiosError, PaymentRequest | void>({
+    mutationKey: ["payOrder", orderId],
+    mutationFn: (paymentRequest?: PaymentRequest | void) =>
+      privateApiClient.patch(paymentRequest ?? { paymentMethod: "mock" }),
+    onSuccess: (paidOrder) => {
       resetPaymentQuery();
-      navigate("/checkout/success");
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      navigate("/checkout/success", { state: { order: paidOrder } });
     },
   });
 };

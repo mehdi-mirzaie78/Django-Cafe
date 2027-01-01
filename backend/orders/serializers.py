@@ -5,7 +5,8 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from core.validators import phone_regex_validator
 from products.models import Product
-from .models import Cart, CartItem, Order, OrderItem, Table
+from .models import Cart, CartItem, Order, OrderItem, Status, Table
+from .payments import get_payment_gateway
 
 
 class SimpleProductSerializer(serializers.ModelSerializer):
@@ -205,6 +206,7 @@ class CreateOrderSerializer(serializers.Serializer):
                 user_id=user_id,
                 order_type=order_type,
                 table_id=table_id,
+                status=Status.get_default(Status.PENDING),
                 phone=phone,
                 address=address,
             )
@@ -230,43 +232,62 @@ class CreateOrderSerializer(serializers.Serializer):
 
 
 class OrderPaymentSerializer(serializers.ModelSerializer):
-    payment_status = serializers.BooleanField(write_only=True)
+    payment_method = serializers.CharField(
+        write_only=True, required=False, default="mock"
+    )
 
     class Meta:
         model = Order
-        fields = ["id", "payment_status", "transaction_code"]
+        fields = ["id", "payment_method", "transaction_code"]
+        read_only_fields = ["id", "transaction_code"]
 
     def validate(self, data):
         if self.instance.is_paid:
-            raise serializers.ValidationError("This order is already paid")
+            raise serializers.ValidationError("This order is already paid.")
+        if self.instance.is_deleted:
+            raise serializers.ValidationError("This order has been cancelled.")
+        if not self.instance.order_items.exists():
+            raise serializers.ValidationError("Cannot pay for an empty order.")
         return data
 
     def save(self, **kwargs):
         with transaction.atomic():
             order: Order = self.instance
+            gateway = get_payment_gateway()
+            result = gateway.charge(
+                order,
+                payment_method=self.validated_data.get("payment_method", "mock"),
+            )
+            if not result.success:
+                raise serializers.ValidationError(
+                    {"detail": result.message or "Payment was declined."}
+                )
 
             products_to_update = {}
-            for item in order.order_items.all():
+            for item in order.order_items.select_related("product").all():
                 if item.quantity > item.product.stock:
                     products_to_update[item.product.id] = {
                         "stock": 0,
-                        "refill_quantity": item.quantity - item.product.stock,
+                        "refill_quantity": item.product.refill_quantity
+                        + (item.quantity - item.product.stock),
                     }
-
                 else:
                     products_to_update[item.product.id] = {
-                        "stock": item.product.stock - item.quantity
+                        "stock": item.product.stock - item.quantity,
+                        "refill_quantity": item.product.refill_quantity,
                     }
 
-            Product.objects.bulk_update(
-                [
-                    Product(pk=product_id, **data)
-                    for product_id, data in products_to_update.items()
-                ],
-                fields=["stock", "refill_quantity"],
-            )
+            if products_to_update:
+                Product.objects.bulk_update(
+                    [
+                        Product(pk=product_id, **data)
+                        for product_id, data in products_to_update.items()
+                    ],
+                    fields=["stock", "refill_quantity"],
+                )
 
             order.is_paid = True
-            order.transaction_code = self.validated_data["transaction_code"]
+            order.transaction_code = result.transaction_code
+            order.status = Status.get_default(Status.PROCESSING)
             order.save()
             return order

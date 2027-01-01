@@ -38,7 +38,11 @@ const OrderPayment = () => {
   }, [accessToken, orderId, navigate]);
 
   const { data: order, isLoading, error } = useCheckOrder(orderId);
-  const { mutate: payOrder, isLoading: isPaying } = usePayOrder(orderId);
+  const {
+    mutate: payOrder,
+    isLoading: isPaying,
+    error: payError,
+  } = usePayOrder(orderId);
   const {
     mutate: cancelOrder,
     isLoading: isCancelling,
@@ -51,7 +55,9 @@ const OrderPayment = () => {
 
   return (
     <VStack w={"90%"} mx={"auto"}>
-      {cancelError && <ErrorMessage error={cancelError} w="90%" />}
+      {(cancelError || payError) && (
+        <ErrorMessage error={cancelError || payError} w="90%" />
+      )}
 
       <OrderPreview order={order} />
 
@@ -72,15 +78,14 @@ const OrderPayment = () => {
         </Button>
         <Button
           type="button"
-          minW="140px"
+          minW="160px"
           colorScheme="green"
           isDisabled={isPaying || isCancelling}
           isLoading={isPaying}
-          onClick={() =>
-            payOrder({ paymentStatus: true, transactionCode: "10000" })
-          }
+          loadingText="Processing..."
+          onClick={() => payOrder({ paymentMethod: "mock" })}
         >
-          Pay
+          Pay $ {Number(order.totalPrice).toFixed(2)}
         </Button>
       </HStack>
 
