@@ -1,59 +1,101 @@
 import {
+  Box,
   Card,
   CardBody,
   CardFooter,
+  Center,
   Image,
   Text,
   useColorModeValue,
 } from "@chakra-ui/react";
+import { ReactNode } from "react";
 import Category from "../entities/Category";
 
 interface Props {
-  category: Category;
-  setCategoryId: (category: string) => void;
+  category: Pick<Category, "id" | "name" | "slug" | "image">;
+  isSelected?: boolean;
+  onSelect: (slug?: string) => void;
+  fallbackVisual?: ReactNode;
 }
 
-const CategoryCard = ({ category, setCategoryId }: Props) => {
-  // checking if there's a category called all then we don't need to specify a slug for the requests
-  if (category.name.toLowerCase() === "all") category.slug = "";
+const CategoryCard = ({
+  category,
+  isSelected = false,
+  onSelect,
+  fallbackVisual,
+}: Props) => {
+  const cardBg = useColorModeValue("white", "gray.800");
+  const cardColor = useColorModeValue("gray.800", "gray.100");
+  const defaultBorder = useColorModeValue("blackAlpha.100", "whiteAlpha.200");
+  const activeBorder = useColorModeValue("orange.500", "orange.300");
+  const activeFooterBg = useColorModeValue("orange.50", "whiteAlpha.100");
+
+  const handleSelect = () => {
+    onSelect(category.slug || undefined);
+  };
 
   return (
     <Card
-      key={category.id}
-      minW={"5rem"}
-      width={{ base: "5rem", md: "7rem", lg: "10rem" }}
-      bg={useColorModeValue("gray.100", "gray.700")}
-      color={useColorModeValue("gray.900", "gray.50")}
+      as="button"
+      type="button"
+      aria-pressed={isSelected}
+      onClick={handleSelect}
+      flexShrink={0}
+      minW={{ base: "6.5rem", md: "8.5rem", lg: "10rem" }}
+      width={{ base: "6.5rem", md: "8.5rem", lg: "10rem" }}
+      bg={cardBg}
+      color={cardColor}
+      borderWidth="2px"
+      borderColor={isSelected ? activeBorder : defaultBorder}
+      borderRadius="xl"
+      overflow="hidden"
+      boxShadow={isSelected ? "md" : "sm"}
+      cursor="pointer"
+      textAlign="center"
+      transition="transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease"
       _hover={{
-        transform: "scale(1.06)",
-        transition: "transform .15s ease-in",
+        transform: "translateY(-3px)",
+        boxShadow: "md",
+        borderColor: activeBorder,
+      }}
+      _focusVisible={{
+        outline: "2px solid",
+        outlineColor: activeBorder,
+        outlineOffset: "2px",
       }}
     >
-      <CardBody p={0}>
-        <Image
-          minW={"5rem"}
-          filter={"blur(0.1px)"}
-          src={category.image}
-          height={{ base: "5rem", md: "7rem", lg: "10rem" }}
-          width={"100%"}
-          objectFit={"cover"}
-          borderTopLeftRadius={5}
-          borderTopRightRadius={5}
-          onClick={() => setCategoryId(category.slug)}
-          cursor={"pointer"}
-        />
+      <CardBody p={0} w="full">
+        {category.image ? (
+          <Image
+            src={category.image}
+            alt={category.name}
+            height={{ base: "5.5rem", md: "7rem", lg: "8.5rem" }}
+            width="100%"
+            objectFit="cover"
+          />
+        ) : (
+          <Center
+            height={{ base: "5.5rem", md: "7rem", lg: "8.5rem" }}
+            width="100%"
+          >
+            {fallbackVisual ?? <Box />}
+          </Center>
+        )}
       </CardBody>
-      <CardFooter py={1} justifyContent={"center"}>
+      <CardFooter
+        py={2}
+        px={2}
+        w="full"
+        justifyContent="center"
+        bg={isSelected ? activeFooterBg : "transparent"}
+      >
         <Text
-          textShadow={"0.5px 0.5px gray.200"}
-          fontSize={{ base: 10, md: 15 }}
-          fontFamily={"sans-serif"}
-          fontWeight={"bold"}
-          fontStyle={"italic"}
-          onClick={() => setCategoryId(category.slug)}
-          cursor={"pointer"}
+          fontSize={{ base: "xs", md: "sm" }}
+          fontWeight={isSelected ? "bold" : "semibold"}
+          noOfLines={1}
+          title={category.name}
         >
-          {category.name.toUpperCase()}
+          {category.name}
         </Text>
       </CardFooter>
     </Card>

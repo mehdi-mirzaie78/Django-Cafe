@@ -62,14 +62,15 @@ cp .env.example .env
 ```
 *(Redis, S3 storage, and `sms.ir` OTP variables are optional—leaving them unset uses local `LocMemCache`, local `FileSystemStorage`, and console OTP output.)*
 
-Run migrations, create the superuser, seed demo data, and start the API server:
+Run migrations, create the superuser, seed realistic demo data (with images & video), and start the API server:
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 python manage.py makesuperuser
-python manage.py loaddata fixture.json
+python manage.py seed_data
 python manage.py runserver 127.0.0.1:8000
 ```
+*(Use `python manage.py seed_data --reset` to wipe & re-seed demo records, or `--offline` to generate local placeholder images without network access. `python manage.py loaddata fixture.json` also remains available for catalog-only seeding.)*
 
 ### 2. Frontend Setup
 
@@ -89,6 +90,19 @@ npm run dev
 | Swagger UI | `http://127.0.0.1:8000/api/v1/docs/swagger/` |
 | ReDoc | `http://127.0.0.1:8000/api/v1/docs/redoc/` |
 | Django Admin | `http://127.0.0.1:8000/admin/` |
+
+### Seeded Demo Accounts (Local Testing Only)
+
+Running `python manage.py seed_data` creates local test accounts (login with either **phone** or **email**, default password `DemoPass123!`, overridable via `--password`):
+
+| Role | Phone | Email | Seeded Data |
+|---|---|---|---|
+| Customer | `09120000002` | `alex@cuppacloud.example` | 2 saved addresses, 2 sample orders |
+| Customer | `09120000003` | `mina@cuppacloud.example` | 2 saved addresses, 1 sample order |
+| Customer | `09120000004` | `daniel@cuppacloud.example` | 1 saved address |
+| Staff (`is_staff`) | `09120000001` | `barista@cuppacloud.example` | 1 saved address |
+
+> Do not run `seed_data` in production.
 
 ## API Overview (`/api/v1/`)
 

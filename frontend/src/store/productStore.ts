@@ -10,7 +10,7 @@ interface ProductQueryStore {
   productQuery: ProductQuery;
   setSearchText: (searchText: string) => void;
   setOrdering: (ordering: string) => void;
-  setCategoryId: (category: string) => void;
+  setCategoryId: (category?: string) => void;
 }
 
 const useProductQueryStore = create<ProductQueryStore>((set) => ({
@@ -20,11 +20,11 @@ const useProductQueryStore = create<ProductQueryStore>((set) => ({
     set((store) => ({
       productQuery: { ...store.productQuery, ordering },
     })),
-  setCategoryId: (categoryId) =>  
+  setCategoryId: (categoryId) =>
     set((store) => ({
       productQuery: {
         ...store.productQuery,
-        categoryId,
+        categoryId: categoryId || undefined,
         searchText: undefined,
       },
     })),
