@@ -15,9 +15,9 @@ const useProducts = () => {
     queryFn: ({ pageParam = 1 }) =>
       apiClient.getAll({
         params: {
-          search: productQuery.searchText,
-          ordering: productQuery.ordering,
-          categories: productQuery.categoryId,
+          search: productQuery.searchText || undefined,
+          ordering: productQuery.ordering || undefined,
+          categories: productQuery.categoryId || undefined,
           page: pageParam,
         },
       }),

@@ -1,13 +1,35 @@
-import { Center, HStack } from "@chakra-ui/react";
+import { Box, Center, HStack, Icon, useColorModeValue } from "@chakra-ui/react";
+import { BiGridAlt } from "react-icons/bi";
 import useCategories from "../hooks/product/useCategories";
 import { useProductQueryStore } from "../store";
 import CategoryCard from "./CategoryCard";
 import Loader from "./Loader";
 import Message from "./Message";
 
+const ALL_CATEGORY = {
+  id: 0,
+  name: "All Menu",
+  slug: "",
+  image: "",
+};
+
 const Categories = () => {
+  const selectedCategory = useProductQueryStore(
+    (s) => s.productQuery.categoryId
+  );
   const setCategoryId = useProductQueryStore((s) => s.setCategoryId);
   const { data, isLoading, error } = useCategories();
+
+  const bannerBg = useColorModeValue(
+    "linear(to-br, #FBF5EE, #F2E4D4)",
+    "linear(to-br, #1E1A17, #2C231C)"
+  );
+  const bannerBorder = useColorModeValue("#E5D3BF", "whiteAlpha.200");
+  const allTileBg = useColorModeValue(
+    "linear(to-br, orange.400, orange.600)",
+    "linear(to-br, orange.500, orange.800)"
+  );
+
   if (isLoading)
     return (
       <Center marginTop={20}>
@@ -21,25 +43,45 @@ const Categories = () => {
         {error.message}
       </Message>
     );
+
   return (
-    <HStack
-      spacing={{ base: 4, md: 8 }}
-      padding={5}
-      marginX={3}
+    <Box
+      bgGradient={bannerBg}
+      borderWidth="1px"
+      borderColor={bannerBorder}
+      borderRadius="2xl"
+      boxShadow="sm"
+      marginX={{ base: 1, md: 3 }}
       mb={10}
-      overflowX={"auto"}
-      justifyContent={{ base: "start", md: "center" }}
-      borderRadius={5}
-      backgroundImage="https://plus.unsplash.com/premium_photo-1674476933026-aa7f5652af8a?q=80&w=2532&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+      px={{ base: 4, md: 8 }}
+      py={{ base: 5, md: 7 }}
     >
-      {data?.results.map((category) => (
+      <HStack
+        spacing={{ base: 4, md: 6 }}
+        overflowX="auto"
+        justifyContent={{ base: "start", xl: "center" }}
+        py={1}
+      >
         <CategoryCard
-          category={category}
-          setCategoryId={setCategoryId}
-          key={category.id}
+          category={ALL_CATEGORY}
+          isSelected={!selectedCategory}
+          onSelect={() => setCategoryId(undefined)}
+          fallbackVisual={
+            <Center w="full" h="full" bgGradient={allTileBg} color="white">
+              <Icon as={BiGridAlt} boxSize={{ base: 9, md: 12 }} />
+            </Center>
+          }
         />
-      ))}
-    </HStack>
+        {data?.results.map((category) => (
+          <CategoryCard
+            key={category.id}
+            category={category}
+            isSelected={selectedCategory === category.slug}
+            onSelect={setCategoryId}
+          />
+        ))}
+      </HStack>
+    </Box>
   );
 };
 
