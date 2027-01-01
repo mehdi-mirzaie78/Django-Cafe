@@ -144,11 +144,15 @@ class OrderSerializer(serializers.ModelSerializer):
 
 class CreateOrderSerializer(serializers.Serializer):
     cart_id = serializers.UUIDField(write_only=True)
-    order_type = serializers.CharField(max_length=20)
-    table_id = serializers.IntegerField(required=False)
+    order_type = serializers.ChoiceField(choices=Order.OrderType.choices)
+    table_id = serializers.IntegerField(required=False, allow_null=True)
     phone = serializers.CharField(
-        max_length=13, validators=[phone_regex_validator], required=False
+        max_length=13,
+        validators=[phone_regex_validator],
+        required=False,
+        allow_null=True,
     )
+    address = serializers.CharField(required=False, allow_blank=True, allow_null=True)
 
     def validate_cart_id(self, cart_id):
         if not Cart.objects.filter(pk=cart_id).exists():
@@ -157,14 +161,53 @@ class CreateOrderSerializer(serializers.Serializer):
             raise serializers.ValidationError("The cart is empty.")
         return cart_id
 
+    def validate_table_id(self, table_id):
+        if table_id is not None and not Table.objects.filter(
+            pk=table_id, is_available=True
+        ).exists():
+            raise serializers.ValidationError(
+                "No available table with the given ID was found."
+            )
+        return table_id
+
+    def validate(self, attrs):
+        order_type = attrs.get("order_type")
+
+        if order_type == Order.OrderType.DINEIN:
+            if not attrs.get("table_id"):
+                raise serializers.ValidationError(
+                    {"table_id": "A table is required for dine-in orders."}
+                )
+        else:
+            attrs["table_id"] = None
+
+        if order_type == Order.OrderType.DELIVERY:
+            errors = {}
+            if not (attrs.get("phone") or "").strip():
+                errors["phone"] = "Phone number is required for delivery orders."
+            if not (attrs.get("address") or "").strip():
+                errors["address"] = "Address is required for delivery orders."
+            if errors:
+                raise serializers.ValidationError(errors)
+
+        return attrs
+
     def save(self, **kwargs):
         with transaction.atomic():
             user_id = self.context["user_id"]
             cart_id = self.validated_data["cart_id"]
             order_type = self.validated_data["order_type"]
             table_id = self.validated_data.get("table_id")
+            phone = self.validated_data.get("phone") or None
+            address = (self.validated_data.get("address") or "").strip() or None
 
-            order = Order(user_id=user_id, order_type=order_type, table_id=table_id)
+            order = Order(
+                user_id=user_id,
+                order_type=order_type,
+                table_id=table_id,
+                phone=phone,
+                address=address,
+            )
             cart_items = CartItem.objects.select_related("product").filter(
                 cart_id=cart_id
             )
