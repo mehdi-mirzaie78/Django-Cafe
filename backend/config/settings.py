@@ -165,6 +165,11 @@ REFRESH_TOKEN_EXPIRATION_MINUTES = int(
 AUTH_HEADER_NAME = os.getenv("AUTH_HEADER_NAME", "Authorization")
 AUTH_HEADER_TYPES = ("Bearer",)
 
+# PAYMENT SETTINGS
+PAYMENT_GATEWAY = os.getenv(
+    "PAYMENT_GATEWAY", "orders.payments.MockPaymentGateway"
+)
+
 # REST FRAMEWORK SETTINGS
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",

@@ -3,9 +3,11 @@ from django.db import transaction
 from rest_framework import serializers
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
+from accounts.models import Address, User
 from core.validators import phone_regex_validator
 from products.models import Product
-from .models import Cart, CartItem, Order, OrderItem, Table
+from .models import Cart, CartItem, Order, OrderItem, Status, Table
+from .payments import get_payment_gateway
 
 
 class SimpleProductSerializer(serializers.ModelSerializer):
@@ -138,6 +140,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "table",
             "phone",
             "address",
+            "note",
             "transaction_code",
         ]
 
@@ -146,13 +149,19 @@ class CreateOrderSerializer(serializers.Serializer):
     cart_id = serializers.UUIDField(write_only=True)
     order_type = serializers.ChoiceField(choices=Order.OrderType.choices)
     table_id = serializers.IntegerField(required=False, allow_null=True)
+    address_id = serializers.IntegerField(
+        required=False, allow_null=True, write_only=True
+    )
     phone = serializers.CharField(
         max_length=13,
-        validators=[phone_regex_validator],
         required=False,
+        allow_blank=True,
         allow_null=True,
     )
     address = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    note = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True, max_length=500
+    )
 
     def validate_cart_id(self, cart_id):
         if not Cart.objects.filter(pk=cart_id).exists():
@@ -170,6 +179,30 @@ class CreateOrderSerializer(serializers.Serializer):
             )
         return table_id
 
+    def validate_address_id(self, address_id):
+        if address_id is None:
+            return None
+        user_id = self.context.get("user_id")
+        if not Address.objects.filter(
+            pk=address_id,
+            user_id=user_id,
+            is_deleted=False,
+            is_active=True,
+        ).exists():
+            raise serializers.ValidationError(
+                "No saved address with the given ID was found."
+            )
+        return address_id
+
+    def validate_phone(self, value):
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        phone_regex_validator(cleaned)
+        return cleaned
+
     def validate(self, attrs):
         order_type = attrs.get("order_type")
 
@@ -178,35 +211,56 @@ class CreateOrderSerializer(serializers.Serializer):
                 raise serializers.ValidationError(
                     {"table_id": "A table is required for dine-in orders."}
                 )
+            attrs["address_id"] = None
+            attrs["address"] = None
         else:
             attrs["table_id"] = None
 
         if order_type == Order.OrderType.DELIVERY:
-            errors = {}
-            if not (attrs.get("phone") or "").strip():
-                errors["phone"] = "Phone number is required for delivery orders."
-            if not (attrs.get("address") or "").strip():
-                errors["address"] = "Address is required for delivery orders."
-            if errors:
-                raise serializers.ValidationError(errors)
+            has_address_id = attrs.get("address_id") is not None
+            has_address_text = bool((attrs.get("address") or "").strip())
+            if not has_address_id and not has_address_text:
+                raise serializers.ValidationError(
+                    {"address_id": "Please select or add a delivery address."}
+                )
+        else:
+            attrs["address_id"] = None
+            attrs["address"] = None
 
         return attrs
 
     def save(self, **kwargs):
         with transaction.atomic():
             user_id = self.context["user_id"]
+            user = User.objects.only("id", "phone").get(pk=user_id)
             cart_id = self.validated_data["cart_id"]
             order_type = self.validated_data["order_type"]
             table_id = self.validated_data.get("table_id")
-            phone = self.validated_data.get("phone") or None
+            phone = self.validated_data.get("phone") or user.phone
+            note = (self.validated_data.get("note") or "").strip() or None
+
             address = (self.validated_data.get("address") or "").strip() or None
+            address_id = self.validated_data.get("address_id")
+            if address_id is not None:
+                saved_address = Address.objects.get(
+                    pk=address_id,
+                    user_id=user_id,
+                    is_deleted=False,
+                    is_active=True,
+                )
+                address = (
+                    f"{saved_address.city}, {saved_address.detail} "
+                    f"(ZIP: {saved_address.zip_code})"
+                )
 
             order = Order(
                 user_id=user_id,
                 order_type=order_type,
                 table_id=table_id,
+                status=Status.get_default(Status.PENDING),
                 phone=phone,
                 address=address,
+                note=note,
             )
             cart_items = CartItem.objects.select_related("product").filter(
                 cart_id=cart_id
@@ -230,43 +284,62 @@ class CreateOrderSerializer(serializers.Serializer):
 
 
 class OrderPaymentSerializer(serializers.ModelSerializer):
-    payment_status = serializers.BooleanField(write_only=True)
+    payment_method = serializers.CharField(
+        write_only=True, required=False, default="mock"
+    )
 
     class Meta:
         model = Order
-        fields = ["id", "payment_status", "transaction_code"]
+        fields = ["id", "payment_method", "transaction_code"]
+        read_only_fields = ["id", "transaction_code"]
 
     def validate(self, data):
         if self.instance.is_paid:
-            raise serializers.ValidationError("This order is already paid")
+            raise serializers.ValidationError("This order is already paid.")
+        if self.instance.is_deleted:
+            raise serializers.ValidationError("This order has been cancelled.")
+        if not self.instance.order_items.exists():
+            raise serializers.ValidationError("Cannot pay for an empty order.")
         return data
 
     def save(self, **kwargs):
         with transaction.atomic():
             order: Order = self.instance
+            gateway = get_payment_gateway()
+            result = gateway.charge(
+                order,
+                payment_method=self.validated_data.get("payment_method", "mock"),
+            )
+            if not result.success:
+                raise serializers.ValidationError(
+                    {"detail": result.message or "Payment was declined."}
+                )
 
             products_to_update = {}
-            for item in order.order_items.all():
+            for item in order.order_items.select_related("product").all():
                 if item.quantity > item.product.stock:
                     products_to_update[item.product.id] = {
                         "stock": 0,
-                        "refill_quantity": item.quantity - item.product.stock,
+                        "refill_quantity": item.product.refill_quantity
+                        + (item.quantity - item.product.stock),
                     }
-
                 else:
                     products_to_update[item.product.id] = {
-                        "stock": item.product.stock - item.quantity
+                        "stock": item.product.stock - item.quantity,
+                        "refill_quantity": item.product.refill_quantity,
                     }
 
-            Product.objects.bulk_update(
-                [
-                    Product(pk=product_id, **data)
-                    for product_id, data in products_to_update.items()
-                ],
-                fields=["stock", "refill_quantity"],
-            )
+            if products_to_update:
+                Product.objects.bulk_update(
+                    [
+                        Product(pk=product_id, **data)
+                        for product_id, data in products_to_update.items()
+                    ],
+                    fields=["stock", "refill_quantity"],
+                )
 
             order.is_paid = True
-            order.transaction_code = self.validated_data["transaction_code"]
+            order.transaction_code = result.transaction_code
+            order.status = Status.get_default(Status.PROCESSING)
             order.save()
             return order

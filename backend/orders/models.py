@@ -54,6 +54,11 @@ class Reservation(BaseModel):
 
 
 class Status(BaseModel):
+    PENDING = "Pending"
+    PROCESSING = "Processing"
+    COMPLETED = "Completed"
+    CANCELLED = "Cancelled"
+
     class Meta:
         ordering = ["id"]
         verbose_name = _("Status")
@@ -61,6 +66,14 @@ class Status(BaseModel):
 
     name = models.CharField(max_length=255, verbose_name=_("Name"))
     description = models.TextField(null=True, blank=True, verbose_name=_("Description"))
+
+    @classmethod
+    def get_default(cls, name: str, description: str = "") -> "Status":
+        status_obj, _ = cls.objects.get_or_create(
+            name=name,
+            defaults={"description": description or f"Order {name.lower()}"},
+        )
+        return status_obj
 
     def __str__(self) -> str:
         return f"{self.name}"
@@ -143,6 +156,7 @@ class Order(BaseModel):
         verbose_name=_("Phone"),
         validators=[phone_regex_validator],
     )
+    note = models.TextField(null=True, blank=True, verbose_name=_("Note"))
     transaction_code = models.CharField(
         max_length=255, verbose_name=_("Transaction Code")
     )

@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
-from accounts.models import User
+from accounts.models import Address, User
+from core.serializers import BaseModelSerializer
 from core.validators import phone_regex_validator
 from .utils import JWTHandler as JWT, OTPHandler
 
@@ -133,3 +134,27 @@ class UserSerializer(serializers.ModelSerializer):
             "groups",
             "user_permissions",
         ]
+
+
+class AddressSerializer(BaseModelSerializer):
+    class Meta(BaseModelSerializer.Meta):
+        model = Address
+        exclude = BaseModelSerializer.Meta.exclude + ["user"]
+
+    def validate_city(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError(_("City cannot be blank."))
+        return cleaned
+
+    def validate_detail(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError(_("Address detail cannot be blank."))
+        return cleaned
+
+    def validate_zip_code(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError(_("Zip code cannot be blank."))
+        return cleaned

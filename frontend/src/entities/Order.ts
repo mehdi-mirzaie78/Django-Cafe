@@ -18,15 +18,16 @@ interface Order {
   id: number;
   user: string;
   createdAt: string;
-  status: string;
+  status: string | null;
   orderItems: OrderItem[];
   discount: number;
-  totalPrice: 66.0;
+  totalPrice: number;
   isPaid: boolean;
   orderType: string;
-  table: string;
+  table: string | null;
   phone: string | null;
   address: string | null;
+  note: string | null;
   transactionCode: string;
 }
 

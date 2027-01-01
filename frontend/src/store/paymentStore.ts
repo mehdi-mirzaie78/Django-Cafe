@@ -10,19 +10,28 @@ interface PaymentQueryStore {
   resetPaymentQuery: () => void;
 }
 
+const loadPaymentQuery = (): PaymentQuery => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("payment") || "{}");
+    return typeof parsed === "object" && parsed !== null
+      ? { orderId: Number(parsed.orderId) || 0 }
+      : { orderId: 0 };
+  } catch {
+    return { orderId: 0 };
+  }
+};
+
 const usePaymentQueryStore = create<PaymentQueryStore>((set) => ({
-  paymentQuery: JSON.parse(localStorage.getItem("payment") || "{}"),
+  paymentQuery: loadPaymentQuery(),
   setPaymentQuery: (paymentQuery: PaymentQuery) =>
-    set((store) => {
-      store.paymentQuery = paymentQuery;
-      localStorage.setItem("payment", JSON.stringify(store.paymentQuery));
-      return { paymentQuery: store.paymentQuery };
+    set(() => {
+      localStorage.setItem("payment", JSON.stringify(paymentQuery));
+      return { paymentQuery };
     }),
   resetPaymentQuery: () =>
-    set((store) => {
-      store.paymentQuery = { orderId: 0 };
-      localStorage.setItem("payment", JSON.stringify("{}"));
-      return { paymentQuery: store.paymentQuery };
+    set(() => {
+      localStorage.removeItem("payment");
+      return { paymentQuery: { orderId: 0 } };
     }),
 }));
 

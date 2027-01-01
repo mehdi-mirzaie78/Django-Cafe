@@ -134,6 +134,7 @@ erDiagram
         int discount
         text address "nullable"
         string phone "nullable"
+        text note "nullable"
         string transaction_code
         string order_type "delivery | takeaway | dinein"
     }

@@ -11,6 +11,7 @@ const useCheckOrder = (orderId: number) => {
   return useQuery<Order, AxiosError>({
     queryKey: ["order", orderId],
     queryFn: () => privateApiClient.get(),
+    enabled: Boolean(orderId && orderId > 0),
     retry: 0,
   });
 };

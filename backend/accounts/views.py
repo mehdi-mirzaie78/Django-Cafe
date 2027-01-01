@@ -3,11 +3,14 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from .models import Address
 from .serializers import (
+    AddressSerializer,
     UserRegisterSerializer,
     UserLoginSerializer,
     RefreshTokenSerializer,
@@ -131,3 +134,24 @@ class ProfileView(APIView):
         user = request.user
         serialized_data = self.serializer_class(instance=user)
         return Response(serialized_data.data, status=status.HTTP_200_OK)
+
+
+class AddressViewSet(ModelViewSet):
+    http_method_names = ["get", "post", "patch", "delete", "options"]
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+    serializer_class = AddressSerializer
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Address.objects.none()
+        return Address.objects.filter(
+            user=self.request.user, is_deleted=False, is_active=True
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.logical_delete()
