@@ -1,18 +1,28 @@
 import { useMutation } from "@tanstack/react-query";
-import { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
+import Cart from "../../entities/Cart";
 import APIClient from "../../services/apiClient";
 import useCartQueryStore from "../../store/cartStore";
-import Cart from "../../entities/Cart";
 
 const apiClient = new APIClient<Cart>("/carts/");
-const useCreateCart = () => {
-  const { cartQuery, setCartQuery } = useCartQueryStore();
 
-  return useMutation<any, AxiosError>({
+const useCreateCart = () => {
+  const setCartQuery = useCartQueryStore((s) => s.setCartQuery);
+
+  return useMutation<Cart, AxiosError>({
     mutationKey: ["createCart"],
     mutationFn: async () => {
-      if (!cartQuery.id) return await apiClient.post({});
-      return cartQuery;
+      const existingId = useCartQueryStore.getState().cartQuery.id;
+      if (existingId) {
+        try {
+          return await new APIClient<Cart>(`/carts/${existingId}/`).get();
+        } catch (err) {
+          if (!axios.isAxiosError(err) || err.response?.status !== 404) {
+            throw err;
+          }
+        }
+      }
+      return await apiClient.post({});
     },
     onSuccess: (data: Cart) => {
       setCartQuery(data);

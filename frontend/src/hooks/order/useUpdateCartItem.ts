@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 import Cart, { CartItem } from "../../entities/Cart";
 import APIClient from "../../services/apiClient";
 import useCartQueryStore from "../../store/cartStore";
-import { AxiosError } from "axios";
 
 interface CartItemInput {
   itemId: number;
@@ -10,16 +10,18 @@ interface CartItemInput {
 }
 
 const useUpdateCartItem = () => {
-  const { cartQuery, setCartQuery } = useCartQueryStore();
-  const apiClient = new APIClient<CartItem>(`/carts/${cartQuery.id}/items`);
+  const setCartQuery = useCartQueryStore((s) => s.setCartQuery);
 
-  return useMutation<any, AxiosError, CartItemInput>({
+  return useMutation<Cart, AxiosError, CartItemInput>({
     mutationKey: ["updateCartItem"],
-    mutationFn: async (data: CartItemInput) =>
-      apiClient.patch(data.itemId, { quantity: data.quantity }),
-    onSuccess: (data) => {
-      const apiClient = new APIClient<Cart>(`/carts/${cartQuery.id}/`);
-      apiClient.get().then((data) => setCartQuery(data));
+    mutationFn: async (data: CartItemInput) => {
+      const cartId = useCartQueryStore.getState().cartQuery.id;
+      const itemsClient = new APIClient<CartItem>(`/carts/${cartId}/items`);
+      await itemsClient.patch(data.itemId, { quantity: data.quantity });
+      return await new APIClient<Cart>(`/carts/${cartId}/`).get();
+    },
+    onSuccess: (updatedCart) => {
+      setCartQuery(updatedCart);
     },
   });
 };

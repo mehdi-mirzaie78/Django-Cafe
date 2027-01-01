@@ -1,6 +1,7 @@
 interface Media {
   id: number;
-  file_type: string;
+  fileType?: string;
+  file_type?: string;
   file: string;
 }
 
