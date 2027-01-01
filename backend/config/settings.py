@@ -19,7 +19,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False if os.getenv("DEBUG") == "False" else True
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS").split()
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost 127.0.0.1").split()
 
 # Application definition
 
@@ -127,7 +127,7 @@ MEDIA_URL = "/media/"
 STATIC_URL = "/static/"
 MEDIA_ROOT = BASE_DIR / "media"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
@@ -148,15 +148,17 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split()
+CSRF_TRUSTED_ORIGINS = os.getenv(
+    "CSRF_TRUSTED_ORIGINS", "http://localhost:5173 http://127.0.0.1:5173"
+).split()
 
 # JWT SETTINGS
-ALGORITHM = os.getenv("ALGORITHM")
+ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRATION_MINUTES = 60 * 60 * 2
 REFRESH_TOKEN_EXPIRATION_MINUTES = 60 * 24 * 7
 
 # JWT AUTHENTICATION SETTINGS
-AUTH_HEADER_NAME = os.getenv("AUTH_HEADER_NAME")
+AUTH_HEADER_NAME = os.getenv("AUTH_HEADER_NAME", "Authorization")
 AUTH_HEADER_TYPES = ("Bearer",)
 
 # REST FRAMEWORK SETTINGS
@@ -183,7 +185,6 @@ INTERNAL_IPS = [
 ]
 
 # Arvan cloud boto3 settings
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
 AWS_S3_ENDPOINT_URL = os.getenv("AWS_S3_ENDPOINT_URL")
@@ -192,20 +193,48 @@ AWS_SERVICE_NAME = os.getenv("AWS_SERVICE_NAME", "s3")
 AWS_S3_FILE_OVERWRITE = False if os.getenv("AWS_S3_FILE_OVERWRITE") == "False" else True
 AWS_LOCAL_STORAGE = BASE_DIR / os.getenv("AWS_LOCAL_STORAGE", "aws")
 
-# REDIS SETTINGS
-CACHES = {
+USE_S3 = bool(AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY and AWS_STORAGE_BUCKET_NAME)
+STORAGES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": os.getenv("REDIS_DEFAULT_URL", "redis://localhost:6379/1"),
-        "KEY_PREFIX": "cafe",
-        "TIMEOUT": 60 * 15,  # in seconds: 15 minutes
+        "BACKEND": (
+            "storages.backends.s3.S3Storage"
+            if USE_S3
+            else "django.core.files.storage.FileSystemStorage"
+        ),
     },
-    "auth": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": os.getenv("REDIS_AUTH_URL", "redis://localhost:6379/2"),
-        "KEY_PREFIX": "auth",
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+
+# REDIS SETTINGS
+if os.getenv("REDIS_DEFAULT_URL") or os.getenv("REDIS_AUTH_URL"):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": os.getenv("REDIS_DEFAULT_URL", "redis://localhost:6379/1"),
+            "KEY_PREFIX": "cafe",
+            "TIMEOUT": 60 * 15,  # in seconds: 15 minutes
+        },
+        "auth": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": os.getenv("REDIS_AUTH_URL", "redis://localhost:6379/2"),
+            "KEY_PREFIX": "auth",
+        },
+    }
+else:
+    # shortcut: in-memory cache when Redis URLs are unset; set REDIS_DEFAULT_URL / REDIS_AUTH_URL for Redis
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "cafe-default",
+            "TIMEOUT": 60 * 15,
+        },
+        "auth": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "cafe-auth",
+        },
+    }
 
 # OTP SETTINGS
 OTP_MAX_DIGIT = 6  # number of digits for an otp code
