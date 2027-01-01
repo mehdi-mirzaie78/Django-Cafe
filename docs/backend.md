@@ -27,7 +27,7 @@
 ## Common Commands (run inside `backend/` with `.venv` active)
 - Check: `python manage.py check`
 - Migrations (note `*/migrations/*` is gitignored): `python manage.py makemigrations && python manage.py migrate`
-- Seed full demo data + local media (users, addresses, categories, products, images/video, sample orders): `python manage.py seed_data` (supports `--reset`, `--offline`, `--refresh-media`)
+- Seed full demo data + local media (users, addresses, categories, products, images/video, sample orders): `python manage.py seed_data` (supports `--reset`, `--offline`, `--refresh-media`, `--password`; default local test credentials are listed in `README.md`)
 - Seed sanitized catalog fixture only: `python manage.py loaddata fixture.json`
 - Regenerate **safe** fixture only: `python manage.py dumpdata home products orders.Table orders.Status --indent 2 -o fixture.json`
 - Tests: `python manage.py test`
