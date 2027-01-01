@@ -1,13 +1,36 @@
-import axios from "axios";
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import useAuthQueryStore from "../store/authStore";
+
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
 
 const baseURL = "http://127.0.0.1:8000/api/v1";
-export const axiosInstance = axios.create({ baseURL: baseURL });
+export const axiosInstance = axios.create({ baseURL });
 
-// Add a request interceptor
+let refreshPromise: Promise<string> | null = null;
+
+const refreshAccessToken = async (): Promise<string> => {
+  const { refreshToken } = useAuthQueryStore.getState().authQuery;
+
+  if (!refreshToken) {
+    throw new Error("Missing refresh token");
+  }
+
+  // Use plain axios so a failed refresh never re-enters this 401 interceptor
+  const response = await axios.post<{ accessToken: string }>(
+    `${baseURL}/accounts/auth/refresh-token/`,
+    { refreshToken }
+  );
+  const { accessToken } = response.data;
+  const { authQuery, setAuthQuery } = useAuthQueryStore.getState();
+  setAuthQuery({ ...authQuery, accessToken });
+  return accessToken;
+};
+
 axiosInstance.interceptors.request.use(
   (config) => {
-    const auth = JSON.parse(localStorage.getItem("userInfo") || "{}");
-    const accessToken = auth.accessToken;
+    const { accessToken } = useAuthQueryStore.getState().authQuery;
 
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
@@ -19,34 +42,35 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
 
-    // If the error status is 401 and there is no originalRequest._retry flag,
-    // it means the token has expired and we need to refresh it
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry
+    ) {
       originalRequest._retry = true;
 
       try {
-        let auth = JSON.parse(localStorage.getItem("userInfo") || "{}");
-        const refreshToken = auth.refreshToken;
-
-        const response = await axiosInstance.post(
-          "/accounts/auth/refresh-token/",
-          {
-            refreshToken: refreshToken,
-          }
-        );
-        const { accessToken } = response.data;
-        const newAuth = { ...auth, accessToken: accessToken };
-
-        localStorage.setItem("userInfo", JSON.stringify(newAuth));
-
-        // Retry the original request with the new token
+        if (!refreshPromise) {
+          refreshPromise = refreshAccessToken().finally(() => {
+            refreshPromise = null;
+          });
+        }
+        const accessToken = await refreshPromise;
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-        return axios(originalRequest);
-      } catch (error) {
-        // Handle refresh token error or redirect to login
+        return axiosInstance(originalRequest);
+      } catch (refreshError) {
+        const shouldResetAuth =
+          !axios.isAxiosError(refreshError) ||
+          (refreshError.response !== undefined &&
+            [400, 401, 403].includes(refreshError.response.status));
+
+        if (shouldResetAuth) {
+          useAuthQueryStore.getState().resetAuthQuery();
+        }
+        return Promise.reject(refreshError);
       }
     }
 

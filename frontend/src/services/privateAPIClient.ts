@@ -1,5 +1,5 @@
 import { AxiosInstance, AxiosRequestConfig } from "axios";
-import usePrivateAxios from "./privateAPIHook";
+import privateAxios from "./privateAPI";
 
 export interface FetchResponse<T> {
   count: number;
@@ -11,7 +11,7 @@ export class PrivateAPIClient<T> {
   axios: AxiosInstance;
   constructor(endpoint: string) {
     this.endpoint = endpoint;
-    this.axios = usePrivateAxios();
+    this.axios = privateAxios;
   }
 
   getAll = async (config: AxiosRequestConfig = {}) => {
