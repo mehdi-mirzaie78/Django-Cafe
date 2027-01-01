@@ -173,15 +173,15 @@ class OrderPaymentView(APIView):
     def get_queryset(self):
         return (
             Order.objects.select_related("user", "status", "table")
-            .filter(is_paid=False)
-            .all()
+            .prefetch_related("order_items__product")
+            .filter(user=self.request.user, is_paid=False)
         )
 
     def get_object(self, pk):
-        queryset = self.get_queryset()
-        if not queryset.filter(pk=pk).exists():
+        try:
+            return self.get_queryset().get(pk=pk)
+        except Order.DoesNotExist:
             raise OrderNotFoundException()
-        return self.get_queryset().get(pk=pk)
 
     def get(self, request, pk):
         order = self.get_object(pk)
