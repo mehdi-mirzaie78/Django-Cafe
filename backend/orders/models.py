@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from uuid import uuid4
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -161,13 +161,21 @@ class Order(BaseModel):
 
     @property
     def total_price(self) -> Decimal:
-        return sum([item.total_price for item in self.order_items.all()])
+        if not self.pk:
+            return Decimal("0.00")
+        subtotal = sum(
+            (item.total_price for item in self.order_items.all()), Decimal("0.00")
+        )
+        if self.discount:
+            discount_pct = min(max(self.discount, 0), 100)
+            subtotal = subtotal * (Decimal(100) - Decimal(discount_pct)) / Decimal(100)
+        return subtotal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     @staticmethod
     def __update_order_items(items_to_update: dict):
         OrderItem.objects.bulk_update(
             [OrderItem(pk=key, **value) for key, value in items_to_update.items()],
-            fields=["unit_price"],
+            fields=["unit_price", "total_price"],
         )
 
     def are_items_price_changed(self):
@@ -196,11 +204,6 @@ class Order(BaseModel):
             self.order_items.filter(id__in=items_to_remove).delete()
             return True
         return False
-
-    def save(self, *args, **kwargs):
-        if self.discount:
-            self.total_price = (100 - self.discount) * self.total_price / 100
-        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"{self.pk}-{self.user}'s Order"
