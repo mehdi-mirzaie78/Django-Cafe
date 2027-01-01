@@ -27,6 +27,7 @@ interface Order {
   table: string | null;
   phone: string | null;
   address: string | null;
+  note: string | null;
   transactionCode: string;
 }
 

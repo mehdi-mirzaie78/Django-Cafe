@@ -4,8 +4,9 @@ import Table from "../entities/Table";
 export interface OrderQuery {
   orderType: string;
   table?: Table;
-  address?: string;
+  addressId?: number;
   phone?: string;
+  note?: string;
 }
 
 interface OrderQueryStore {
@@ -13,8 +14,9 @@ interface OrderQueryStore {
   setOrderQuery: (orderQuery: OrderQuery) => void;
   setOrderType: (orderType: string) => void;
   setTable: (table?: Table) => void;
-  setAddress: (address: string) => void;
+  setAddressId: (addressId?: number) => void;
   setPhone: (phone: string) => void;
+  setNote: (note: string) => void;
   resetOrderQuery: () => void;
 }
 
@@ -29,19 +31,25 @@ const useOrderQueryStore = create<OrderQueryStore>((set) => ({
         ...state.orderQuery,
         orderType,
         table: orderType === "dinein" ? state.orderQuery.table : undefined,
+        addressId:
+          orderType === "delivery" ? state.orderQuery.addressId : undefined,
       },
     })),
   setTable: (table?: Table) =>
     set((state) => ({
       orderQuery: { ...state.orderQuery, table },
     })),
-  setAddress: (address: string) =>
+  setAddressId: (addressId?: number) =>
     set((state) => ({
-      orderQuery: { ...state.orderQuery, address },
+      orderQuery: { ...state.orderQuery, addressId },
     })),
   setPhone: (phone: string) =>
     set((state) => ({
       orderQuery: { ...state.orderQuery, phone },
+    })),
+  setNote: (note: string) =>
+    set((state) => ({
+      orderQuery: { ...state.orderQuery, note },
     })),
   resetOrderQuery: () => set(() => ({ orderQuery: initialOrderQuery })),
 }));

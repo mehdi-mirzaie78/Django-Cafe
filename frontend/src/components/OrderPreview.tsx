@@ -160,6 +160,24 @@ const OrderPreview = ({ order }: Props) => {
           </Tbody>
         </Table>
       </TableContainer>
+
+      {order.note && (
+        <VStack
+          align="start"
+          spacing={1}
+          p={4}
+          shadow="md"
+          borderWidth="1px"
+          borderRadius={5}
+          bg={bg}
+          w={"90%"}
+        >
+          <Text fontWeight="bold" fontSize="sm">
+            Order Note
+          </Text>
+          <Text whiteSpace="pre-wrap">{order.note}</Text>
+        </VStack>
+      )}
     </VStack>
   );
 };

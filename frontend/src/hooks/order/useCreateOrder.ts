@@ -11,8 +11,9 @@ export interface CreateOrder {
   cartId: string;
   orderType: string;
   tableId?: number;
-  address?: string;
+  addressId?: number;
   phone?: string;
+  note?: string;
 }
 
 const useCreateOrder = () => {
