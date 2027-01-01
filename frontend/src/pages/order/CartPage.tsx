@@ -1,29 +1,33 @@
-import { ChevronDownIcon } from "@chakra-ui/icons";
 import {
   Box,
   Button,
   Center,
+  FormControl,
+  FormErrorMessage,
+  FormHelperText,
+  FormLabel,
   Grid,
   GridItem,
   HStack,
   Image,
-  Menu,
-  MenuButton,
-  MenuItem,
-  MenuList,
+  Input,
+  Radio,
+  RadioGroup,
+  Select,
   Stack,
   Table,
   TableContainer,
   Tbody,
   Td,
   Text,
+  Textarea,
   Th,
   Thead,
   Tr,
   useColorModeValue,
   useToast,
 } from "@chakra-ui/react";
-import { useEffect } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { BiCart, BiTrash } from "react-icons/bi";
 import { Link } from "react-router-dom";
 import ErrorMessage from "../../components/ErrorMessage";
@@ -31,7 +35,7 @@ import IncDecCartItem from "../../components/IncDecCartItem";
 import Loader from "../../components/Loader";
 import useCart from "../../hooks/order/useCart";
 import useCreateCart from "../../hooks/order/useCreateCart";
-import useCreateOrder from "../../hooks/order/useCreateOrder";
+import useCreateOrder, { CreateOrder } from "../../hooks/order/useCreateOrder";
 import useOrderTypes from "../../hooks/order/useOrderTypes";
 import useRemoveCartItem from "../../hooks/order/useRemoveCartItem";
 import useTables from "../../hooks/order/useTables";
@@ -39,6 +43,15 @@ import useUpdateCartItem from "../../hooks/order/useUpdateCartItem";
 import useAuthQueryStore from "../../store/authStore";
 import useCartQueryStore from "../../store/cartStore";
 import useOrderQueryStore from "../../store/orderStore";
+
+const PHONE_REGEX = /^(\+989|09)\d{9}$/;
+
+interface CheckoutErrors {
+  orderType?: string;
+  tableId?: string;
+  phone?: string;
+  address?: string;
+}
 
 const CartPage = () => {
   const bg = useColorModeValue("gray.50", "gray.800");
@@ -53,11 +66,22 @@ const CartPage = () => {
     !isCreatingCart
   );
 
-  const { orderQuery, setOrderType, setTable } = useOrderQueryStore();
+  const { orderQuery, setOrderType, setTable, setPhone, setAddress } =
+    useOrderQueryStore();
   const { data: orderTypes, isLoading: isOrderTypeLoading } = useOrderTypes();
   const { data: tables, isLoading: isTablesLoading } = useTables();
   const { mutate: removeCartItem } = useRemoveCartItem();
-  const { mutate: createOrder } = useCreateOrder();
+  const {
+    mutate: createOrder,
+    isLoading: isCreatingOrder,
+    error: createOrderError,
+  } = useCreateOrder();
+
+  const [fieldErrors, setFieldErrors] = useState<CheckoutErrors>({});
+  const orderTypeGroupRef = useRef<HTMLFieldSetElement>(null);
+  const tableSelectRef = useRef<HTMLSelectElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const addressInputRef = useRef<HTMLTextAreaElement>(null);
 
   const toast = useToast({
     position: "bottom",
@@ -71,9 +95,91 @@ const CartPage = () => {
     } else if (!cartData) {
       refetchCart();
     }
-  }, [cartQuery, createCart, refetchCart, cartData]);
+  }, [cartQuery, createCart, refetchCart, cartData, isCreatingCart]);
 
-  if (cartQuery?.items?.length === 0) {
+  const validatePhone = (value: string, required: boolean): string | undefined => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return required ? "Phone number is required for delivery orders." : undefined;
+    }
+    if (!PHONE_REGEX.test(trimmed)) {
+      return "Enter a valid phone number (09XXXXXXXXX or +989XXXXXXXXX).";
+    }
+    return undefined;
+  };
+
+  const validateAddress = (value: string): string | undefined => {
+    if (!value.trim()) {
+      return "Delivery address is required.";
+    }
+    return undefined;
+  };
+
+  const handleOrderTypeChange = (nextType: string) => {
+    setOrderType(nextType);
+    setFieldErrors({});
+    if (nextType === "delivery" && !orderQuery.phone && authQuery.phone) {
+      setPhone(authQuery.phone);
+    }
+  };
+
+  const handlePlaceOrder = (event: FormEvent) => {
+    event.preventDefault();
+
+    const errors: CheckoutErrors = {};
+    if (!orderQuery.orderType) {
+      errors.orderType = "Please choose an order type.";
+    }
+
+    if (orderQuery.orderType === "dinein" && !orderQuery.table) {
+      errors.tableId = "Please select an available table.";
+    }
+
+    if (orderQuery.orderType === "delivery") {
+      const phoneError = validatePhone(orderQuery.phone || "", true);
+      if (phoneError) errors.phone = phoneError;
+      const addressError = validateAddress(orderQuery.address || "");
+      if (addressError) errors.address = addressError;
+    }
+
+    if (orderQuery.orderType === "takeaway" && orderQuery.phone) {
+      const phoneError = validatePhone(orderQuery.phone, false);
+      if (phoneError) errors.phone = phoneError;
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      if (errors.orderType)
+        orderTypeGroupRef.current
+          ?.querySelector<HTMLInputElement>("input[type='radio']")
+          ?.focus();
+      else if (errors.tableId) tableSelectRef.current?.focus();
+      else if (errors.phone) phoneInputRef.current?.focus();
+      else if (errors.address) addressInputRef.current?.focus();
+      return;
+    }
+
+    setFieldErrors({});
+
+    const payload: CreateOrder = {
+      cartId: cartQuery.id,
+      orderType: orderQuery.orderType,
+    };
+
+    if (orderQuery.orderType === "dinein" && orderQuery.table) {
+      payload.tableId = orderQuery.table.id;
+    }
+    if (orderQuery.orderType === "delivery") {
+      payload.phone = (orderQuery.phone || "").trim();
+      payload.address = (orderQuery.address || "").trim();
+    } else if (orderQuery.orderType === "takeaway" && orderQuery.phone?.trim()) {
+      payload.phone = orderQuery.phone.trim();
+    }
+
+    createOrder(payload);
+  };
+
+  if (!cartQuery?.items || cartQuery.items.length === 0) {
     return (
       <Center>
         <Text fontSize={"x-large"} fontWeight={"bold"}>
@@ -152,10 +258,12 @@ const CartPage = () => {
                       />
                     </Td>
                     <Td textAlign="center">
-                      <Text>$ {item.totalPrice.toFixed(2)}</Text>
+                      <Text>$ {Number(item.totalPrice).toFixed(2)}</Text>
                     </Td>
                     <Td textAlign="center">
                       <Button
+                        type="button"
+                        aria-label={`Remove ${item.product.name} from cart`}
                         colorScheme="red"
                         size={{ base: "xs", md: "sm" }}
                         variant={"outline"}
@@ -179,99 +287,246 @@ const CartPage = () => {
         </GridItem>
         <GridItem gridArea="side">
           <Box
+            as="form"
+            onSubmit={handlePlaceOrder}
+            noValidate
             p={5}
             shadow="md"
             borderWidth="1px"
             flex="1"
             borderRadius="md"
-            textAlign={"center"}
             bg={bg}
           >
             <Stack spacing={5}>
               <Text
                 fontSize={{ base: "large", md: "x-large" }}
                 fontWeight={"bold"}
+                textAlign="center"
               >
                 Cart Summary
               </Text>
-              <Text fontSize={{ base: "md", md: "large" }}>
-                Total Items: {cartQuery.items.length}
-              </Text>
-              <Text fontSize={{ base: "md", md: "large" }}>
-                Total: $ {cartQuery.totalPrice.toFixed(2)}
-              </Text>
-              <Menu matchWidth>
-                <MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
-                  {orderQuery.orderType
-                    ? orderQuery.orderType.toUpperCase()
-                    : "Order Type"}
-                </MenuButton>
-                <MenuList>
-                  {orderTypes &&
-                    Object.keys(orderTypes).map((t) => (
-                      <MenuItem
-                        justifyContent={"center"}
-                        key={t}
-                        onClick={() => setOrderType(t)}
-                      >
-                        {t.toUpperCase()}
-                      </MenuItem>
-                    ))}
-                </MenuList>
-              </Menu>
+              <HStack justify="space-between">
+                <Text fontSize={{ base: "md", md: "large" }}>Total Items</Text>
+                <Text fontWeight="semibold">{cartQuery.items.length}</Text>
+              </HStack>
+              <HStack justify="space-between">
+                <Text fontSize={{ base: "md", md: "large" }}>Total</Text>
+                <Text fontSize={{ base: "md", md: "large" }} fontWeight="bold">
+                  $ {Number(cartQuery.totalPrice).toFixed(2)}
+                </Text>
+              </HStack>
 
-              {orderQuery?.orderType === "dinein" && (
-                <Menu matchWidth>
-                  <MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
-                    {orderQuery.table
-                      ? `${orderQuery.table.name} - Capacity: ${orderQuery.table.capacity}`
-                      : "Select Table"}
-                  </MenuButton>
-                  <MenuList>
-                    {tables &&
-                      tables.results.map((table) => (
-                        <MenuItem
-                          justifyContent={"center"}
-                          key={table.id}
-                          onClick={() => {
-                            setTable(table);
-                          }}
-                        >
-                          {table.name} - Capacity: {table.capacity}
-                        </MenuItem>
+              <FormControl
+                ref={orderTypeGroupRef}
+                as="fieldset"
+                isRequired
+                isInvalid={Boolean(fieldErrors.orderType)}
+              >
+                <FormLabel as="legend" fontWeight="semibold">
+                  Order Type
+                </FormLabel>
+                <RadioGroup
+                  name="orderType"
+                  value={orderQuery.orderType}
+                  onChange={handleOrderTypeChange}
+                >
+                  <Stack
+                    direction={{ base: "column", sm: "row" }}
+                    spacing={4}
+                    wrap="wrap"
+                  >
+                    {orderTypes &&
+                      Object.entries(orderTypes).map(([key, label]) => (
+                        <Radio key={key} value={key}>
+                          {key === "dinein" ? "Dine-in" : String(label)}
+                        </Radio>
                       ))}
-                  </MenuList>
-                </Menu>
+                  </Stack>
+                </RadioGroup>
+                <FormErrorMessage>{fieldErrors.orderType}</FormErrorMessage>
+              </FormControl>
+
+              {orderQuery.orderType === "dinein" && (
+                <FormControl
+                  id="order-table"
+                  isRequired
+                  isInvalid={Boolean(fieldErrors.tableId)}
+                >
+                  <FormLabel htmlFor="order-table">Table</FormLabel>
+                  <Select
+                    ref={tableSelectRef}
+                    id="order-table"
+                    name="tableId"
+                    placeholder="Select a table"
+                    value={orderQuery.table?.id ?? ""}
+                    onChange={(e) => {
+                      const selectedId = Number(e.target.value);
+                      const selectedTable = tables?.results.find(
+                        (t) => t.id === selectedId
+                      );
+                      setTable(selectedTable);
+                      if (selectedTable && fieldErrors.tableId) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          tableId: undefined,
+                        }));
+                      }
+                    }}
+                  >
+                    {tables?.results.map((table) => (
+                      <option key={table.id} value={table.id}>
+                        {table.name} — Capacity: {table.capacity}
+                      </option>
+                    ))}
+                  </Select>
+                  <FormErrorMessage>{fieldErrors.tableId}</FormErrorMessage>
+                </FormControl>
               )}
-              {authQuery.accessToken &&
-              orderQuery.orderType === "dinein" &&
-              orderQuery.table ? (
+
+              {orderQuery.orderType === "delivery" && (
+                <>
+                  <FormControl
+                    id="delivery-phone"
+                    isRequired
+                    isInvalid={Boolean(fieldErrors.phone)}
+                  >
+                    <FormLabel htmlFor="delivery-phone">Phone Number</FormLabel>
+                    <FormHelperText mt={0} mb={1}>
+                      Format: 09XXXXXXXXX or +989XXXXXXXXX
+                    </FormHelperText>
+                    <Input
+                      ref={phoneInputRef}
+                      id="delivery-phone"
+                      name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={13}
+                      value={orderQuery.phone || ""}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (fieldErrors.phone) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            phone: undefined,
+                          }));
+                        }
+                      }}
+                      onBlur={(e) => {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          phone: validatePhone(e.target.value, true),
+                        }));
+                      }}
+                    />
+                    <FormErrorMessage>{fieldErrors.phone}</FormErrorMessage>
+                  </FormControl>
+
+                  <FormControl
+                    id="delivery-address"
+                    isRequired
+                    isInvalid={Boolean(fieldErrors.address)}
+                  >
+                    <FormLabel htmlFor="delivery-address">
+                      Delivery Address
+                    </FormLabel>
+                    <FormHelperText mt={0} mb={1}>
+                      Street, building, unit, and any delivery notes
+                    </FormHelperText>
+                    <Textarea
+                      ref={addressInputRef}
+                      id="delivery-address"
+                      name="address"
+                      autoComplete="street-address"
+                      rows={3}
+                      maxLength={500}
+                      value={orderQuery.address || ""}
+                      onChange={(e) => {
+                        setAddress(e.target.value);
+                        if (fieldErrors.address) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            address: undefined,
+                          }));
+                        }
+                      }}
+                      onBlur={(e) => {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          address: validateAddress(e.target.value),
+                        }));
+                      }}
+                    />
+                    <FormErrorMessage>{fieldErrors.address}</FormErrorMessage>
+                  </FormControl>
+                </>
+              )}
+
+              {orderQuery.orderType === "takeaway" && (
+                <FormControl
+                  id="takeaway-phone"
+                  isInvalid={Boolean(fieldErrors.phone)}
+                >
+                  <FormLabel htmlFor="takeaway-phone">
+                    Contact Phone (optional)
+                  </FormLabel>
+                  <FormHelperText mt={0} mb={1}>
+                    Format: 09XXXXXXXXX or +989XXXXXXXXX
+                  </FormHelperText>
+                  <Input
+                    ref={phoneInputRef}
+                    id="takeaway-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={13}
+                    value={orderQuery.phone || ""}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (fieldErrors.phone) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          phone: undefined,
+                        }));
+                      }
+                    }}
+                    onBlur={(e) => {
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        phone: validatePhone(e.target.value, false),
+                      }));
+                    }}
+                  />
+                  <FormErrorMessage>{fieldErrors.phone}</FormErrorMessage>
+                </FormControl>
+              )}
+
+              {createOrderError && <ErrorMessage error={createOrderError} />}
+
+              {authQuery.accessToken ? (
                 <Button
+                  type="submit"
                   colorScheme="blue"
                   size={{ base: "sm", md: "lg" }}
-                  onClick={() =>
-                    createOrder({
-                      cartId: cartQuery.id,
-                      orderType: orderQuery.orderType,
-                      tableId: orderQuery.table?.id,
-                    })
-                  }
+                  isLoading={isCreatingOrder}
+                  loadingText="Creating order..."
                 >
-                  Place Order
+                  Proceed to Payment
                 </Button>
               ) : (
-                !authQuery.accessToken && (
-                  <Link to="/login?redirect=/checkout/cart">
-                    <Button
-                      color={"blue.500"}
-                      _hover={{ color: "blue.400" }}
-                      variant={"ghost"}
-                      size={{ base: "sm", md: "lg" }}
-                    >
-                      To proceed login please
-                    </Button>
-                  </Link>
-                )
+                <Link to="/login?redirect=/checkout/cart">
+                  <Button
+                    type="button"
+                    w="full"
+                    color={"blue.500"}
+                    _hover={{ color: "blue.400" }}
+                    variant={"ghost"}
+                    size={{ base: "sm", md: "lg" }}
+                  >
+                    To proceed login please
+                  </Button>
+                </Link>
               )}
             </Stack>
           </Box>
