@@ -3,32 +3,33 @@ from django.utils import timezone
 
 
 class BaseAdmin(admin.ModelAdmin):
-    @admin.action(description="Locical Delete")
+    @admin.action(description="Logical Delete")
     def logical_delete(self, request, queryset):
-        queryset.update(deleted_at=timezone.now(), is_deleted=True, is_active=False)
-        queryset.update(updated_by=request.user)
+        now = timezone.now()
+        queryset.update(
+            deleted_at=now,
+            updated_at=now,
+            is_deleted=True,
+            is_active=False,
+        )
 
     @admin.action(description="Logical Restore")
     def logical_restore(self, request, queryset):
-        queryset.update(restored_at=timezone.now(), is_deleted=False, is_active=True)
-        queryset.update(updated_by=request.user)
+        now = timezone.now()
+        queryset.update(
+            restored_at=now,
+            updated_at=now,
+            is_deleted=False,
+            is_active=True,
+        )
 
     @admin.action(description="Deactivate")
     def deactivate(self, request, queryset):
-        queryset.update(is_active=False)
-        queryset.update(updated_by=request.user)
+        queryset.update(is_active=False, updated_at=timezone.now())
 
     @admin.action(description="Activate")
     def activate(self, request, queryset):
-        queryset.update(is_active=True)
-        queryset.update(updated_by=request.user)
-
-    def save_model(self, request, obj, form, change):
-        if not obj.pk:
-            obj.created_by = request.user
-        if change:
-            obj.updated_by = request.user
-        super().save_model(request, obj, form, change)
+        queryset.update(is_active=True, updated_at=timezone.now())
 
     readonly_fields = [
         "created_at",
