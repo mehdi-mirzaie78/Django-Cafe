@@ -28,5 +28,5 @@
 - Typecheck + production build: `npm run build` (`tsc && vite build`)
 - Security audit: `npm audit`
 
-## Known Gotchas (Tracked in Issues #2–#4)
-- `ProfileAddressesPage`, `ProfileFavoriteProductsPage`, and `ProfileReviewsPage` are stubs; `ProductDetailPage` and `OrderPayment` cancel/payment flows are incomplete (Issues #2–#4).
+## Known Gotchas (Tracked in Issues #3–#4)
+- `ProfileAddressesPage`, `ProfileFavoriteProductsPage`, and `ProfileReviewsPage` are stubs (Issues #3–#4).

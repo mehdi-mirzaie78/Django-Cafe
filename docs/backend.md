@@ -16,7 +16,7 @@
 | `accounts` | Custom phone-primary `User` + `Address`, custom PyJWT auth (`accounts.auth.JWTAuthentication`), `PhoneEmailAuthBackend`, `OTPHandler` (`sms.ir` / console print) | `accounts/auth.py`, `accounts/utils.py`, `accounts/views.py` |
 | `home` | `Cafe` and `Contact` singletons | `/api/v1/cafe/`, `/api/v1/contact/` |
 | `products` | `Category`, `Product`, `Media` (read-only viewsets, filtering/search/ordering) | `/api/v1/products/`, `/api/v1/categories/` |
-| `orders` | `Cart`, `CartItem` (nested router), `Order`, `OrderItem`, `Table`, `Status`, `Coupon`, `Reservation`, `Delivery` | `/api/v1/carts/`, `/api/v1/orders/`, `/api/v1/tables/`, `/api/v1/order-types/` |
+| `orders` | `Cart`, `CartItem` (nested router), `Order`, `OrderItem`, `Table`, `Status`, `Coupon`, `Reservation`, `Delivery`, pluggable payment gateway (`orders/payments.py`) | `/api/v1/carts/`, `/api/v1/orders/`, `/api/v1/tables/`, `/api/v1/order-types/` |
 | `actions` | `Like` and `Review` models (views/URLs not implemented yet — see Issue #4) | `actions/models.py` |
 
 ## Configuration & Local Fallbacks (`config/settings.py`)
