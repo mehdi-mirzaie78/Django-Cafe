@@ -1,12 +1,12 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import useAuthQueryStore from "../store/authStore";
+import { API_BASE_URL } from "./config";
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-const baseURL = "http://127.0.0.1:8000/api/v1";
-export const axiosInstance = axios.create({ baseURL });
+export const axiosInstance = axios.create({ baseURL: API_BASE_URL });
 
 let refreshPromise: Promise<string> | null = null;
 
@@ -19,7 +19,7 @@ const refreshAccessToken = async (): Promise<string> => {
 
   // Use plain axios so a failed refresh never re-enters this 401 interceptor
   const response = await axios.post<{ accessToken: string }>(
-    `${baseURL}/accounts/auth/refresh-token/`,
+    `${API_BASE_URL}/accounts/auth/refresh-token/`,
     { refreshToken }
   );
   const { accessToken } = response.data;
