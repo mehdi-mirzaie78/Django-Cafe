@@ -1,6 +1,6 @@
 import jwt
 from uuid import uuid4
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from django.conf import settings
 from django.core.cache import caches
 from django.utils.translation import gettext_lazy as _
@@ -8,10 +8,6 @@ from sms_ir import SmsIr
 
 
 class JWTHandler:
-    SECRET_KEY = settings.SECRET_KEY
-    ALGORITHM = settings.ALGORITHM
-    ACCESS_TOKEN_EXPIRATION_MINUTES = settings.ACCESS_TOKEN_EXPIRATION_MINUTES
-    REFRESH_TOKEN_EXPIRATION_MINUTES = settings.REFRESH_TOKEN_EXPIRATION_MINUTES
     cache = caches["auth"]
 
     @staticmethod
@@ -28,49 +24,51 @@ class JWTHandler:
 
     @classmethod
     def generate_access_token(cls, user):
+        now = datetime.now(timezone.utc)
+        lifetime = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRATION_MINUTES)
         payload = {
             "type": "access",
             "id": user.id,
             "email": user.email,
             "phone": user.phone,
-            "exp": datetime.utcnow()
-            + timedelta(minutes=cls.ACCESS_TOKEN_EXPIRATION_MINUTES),
-            "iat": datetime.utcnow(),
+            "exp": now + lifetime,
+            "iat": now,
             "jti": cls.generate_jti(),
         }
         access_token = cls.encode(payload)
         cls.cache.set(
             cls.access_key(payload),
             access_token,
-            cls.ACCESS_TOKEN_EXPIRATION_MINUTES * 2,
+            int(lifetime.total_seconds()),
         )
         return access_token
 
     @classmethod
     def generate_refresh_token(cls, user):
+        now = datetime.now(timezone.utc)
+        lifetime = timedelta(minutes=settings.REFRESH_TOKEN_EXPIRATION_MINUTES)
         payload = {
             "type": "refresh",
             "id": user.id,
-            "exp": datetime.utcnow()
-            + timedelta(minutes=cls.REFRESH_TOKEN_EXPIRATION_MINUTES),
-            "iat": datetime.utcnow(),
+            "exp": now + lifetime,
+            "iat": now,
             "jti": cls.generate_jti(),
         }
         refresh_token = cls.encode(payload)
         cls.cache.set(
             cls.refresh_key(payload),
             refresh_token,
-            cls.REFRESH_TOKEN_EXPIRATION_MINUTES * 2,
+            int(lifetime.total_seconds()),
         )
         return refresh_token
 
     @classmethod
     def encode(cls, payload):
-        return jwt.encode(payload, cls.SECRET_KEY, algorithm=cls.ALGORITHM)
+        return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
     @classmethod
     def decode(cls, token):
-        return jwt.decode(token, cls.SECRET_KEY, algorithms=[cls.ALGORITHM])
+        return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
 
     @classmethod
     def generate_access_refresh_token(cls, user) -> dict:
