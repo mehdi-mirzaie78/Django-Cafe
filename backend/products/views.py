@@ -22,4 +22,4 @@ class ProductViewset(ReadOnlyModelViewSet):
 class CategoryViewset(ReadOnlyModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    lookup_fields = "slug"
+    lookup_field = "slug"
