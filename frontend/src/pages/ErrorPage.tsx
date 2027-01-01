@@ -4,6 +4,9 @@ import NavBar from "../components/NavBar";
 
 const ErrorPage = () => {
   const error = useRouteError();
+  if (import.meta.env.DEV && error && !isRouteErrorResponse(error)) {
+    console.error("Unhandled route error:", error);
+  }
 
   return (
     <>

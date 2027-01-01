@@ -100,7 +100,10 @@ const ProductDetailPage = () => {
           <Center>
             <Box width={{ base: "100%", lg: "85%" }}>
               {product.media && product.media.length > 0 ? (
-                <CaptionCarousel images={product.media} />
+                <CaptionCarousel
+                  images={product.media}
+                  altPrefix={product.name}
+                />
               ) : (
                 <Center
                   h={{ base: "xs", md: "md" }}
