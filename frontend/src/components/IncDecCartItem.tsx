@@ -18,6 +18,7 @@ interface Props {
   handleUpdateCartItem: (data: ItemInput) => void;
   handleRemoveCartItem: (id: number) => void;
   justify?: string;
+  maxQuantity?: number;
 }
 
 const IncDecCartItem = ({
@@ -25,6 +26,7 @@ const IncDecCartItem = ({
   handleUpdateCartItem,
   handleRemoveCartItem,
   justify = "center",
+  maxQuantity,
 }: Props) => {
   const toast = useToast({
     position: "bottom",
@@ -32,15 +34,18 @@ const IncDecCartItem = ({
     icon: <BiCart size={20} />,
   });
 
+  const isAtMax = maxQuantity !== undefined && item.quantity >= maxQuantity;
+
   return (
-    <InputGroup justifyContent={justify}>
+    <InputGroup justifyContent={justify} w="auto">
       <Button
+        type="button"
+        aria-label={`Decrease quantity of ${item.product.name}`}
         colorScheme="red"
         size={{ base: "xs", md: "sm" }}
         variant="outline"
         onClick={() => {
           if (item.quantity === 1) {
-            console.log("item", item);
             toast({
               title: `${item.product.name} removed from your cart`,
               status: "error",
@@ -61,9 +66,12 @@ const IncDecCartItem = ({
         {item.quantity}
       </Text>
       <Button
+        type="button"
+        aria-label={`Increase quantity of ${item.product.name}`}
         colorScheme="green"
         size={{ base: "xs", md: "sm" }}
         variant="outline"
+        isDisabled={isAtMax}
         onClick={() =>
           handleUpdateCartItem({
             itemId: item.id,

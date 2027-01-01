@@ -6,7 +6,7 @@ interface Media {
 
 interface Product {
   id: number;
-  categories: number[];
+  categories: (string | number)[];
   media: Media[];
   name: string;
   slug: string;
