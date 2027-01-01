@@ -4,17 +4,17 @@
   "pk": 1,
   "fields": {
     "created_at": "2027-01-01T11:52:58.505Z",
-    "updated_at": "2027-01-01T11:52:58.505Z",
+    "updated_at": "2027-01-01T14:33:39.777Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "title": "Cuppa Cloud",
-    "motto": "Your trust is the most valued asset",
-    "about": "Here in Cuppa Cloud we're trying to provide great environment and awesome products.",
-    "logo": "logo.webp",
-    "icon": "logo_5THJeAr.webp",
-    "video": "environment.mp4"
+    "motto": "Crafted Coffee, Cozy Moments",
+    "about": "Small-batch roasted specialty coffee, artisan pastries baked every morning, and warm plates served fresh in-house or delivered right to your door.",
+    "logo": "seed/logo.webp",
+    "icon": "seed/icon.webp",
+    "video": "seed/environment.mp4"
   }
 },
 {
@@ -22,749 +22,990 @@
   "pk": 1,
   "fields": {
     "created_at": "2027-01-01T11:52:58.514Z",
-    "updated_at": "2027-01-01T11:52:58.514Z",
+    "updated_at": "2027-01-01T14:33:39.778Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "cafe": 1,
-    "email": "cuppacloudcafe@gmail.com",
-    "instagram": "cuppacloudinstagram",
-    "telegram": "cuppacloudtelegram",
-    "whatsapp": "cuppacloudwhatsapp",
-    "facebook": "cuppacloudfacebook",
-    "phone": "09000000000"
+    "email": "hello@cuppacloud.example",
+    "instagram": "https://instagram.com/cuppacloud.example",
+    "telegram": "https://t.me/cuppacloud_example",
+    "whatsapp": "https://wa.me/15550100",
+    "facebook": "https://facebook.com/cuppacloud.example",
+    "phone": "+1-555-0100"
   }
 },
 {
   "model": "products.category",
-  "pk": 1,
+  "pk": 5,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.521Z",
-    "updated_at": "2027-01-01T11:52:58.521Z",
+    "created_at": "2027-01-01T14:30:23.487Z",
+    "updated_at": "2027-01-01T14:33:39.788Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "parent_category": null,
     "is_parent": true,
-    "name": "beverage",
-    "slug": "beverage",
-    "description": "This category is for hot drinks.",
-    "image": "beverages.jpg"
+    "name": "Coffee & Espresso",
+    "slug": "coffee",
+    "description": "Single-origin espresso shots, velvety lattes, and handcrafted hot coffee.",
+    "image": "seed/cat-coffee.jpg"
   }
 },
 {
   "model": "products.category",
-  "pk": 2,
+  "pk": 6,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.529Z",
-    "updated_at": "2027-01-01T11:52:58.529Z",
+    "created_at": "2027-01-01T14:30:23.492Z",
+    "updated_at": "2027-01-01T14:33:39.788Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "parent_category": null,
-    "is_parent": false,
-    "name": "pastries",
+    "is_parent": true,
+    "name": "Cold Drinks",
+    "slug": "cold-drinks",
+    "description": "Chilled iced coffees, ceremonial matcha, brewed iced teas, and fruit smoothies.",
+    "image": "seed/cat-cold-drinks.jpg"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 7,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.497Z",
+    "updated_at": "2027-01-01T14:33:39.789Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "parent_category": null,
+    "is_parent": true,
+    "name": "Fresh Pastries",
     "slug": "pastries",
-    "description": "This category is for sweet teeth people.",
-    "image": "pastries.jpg"
+    "description": "Flaky croissants, warm cinnamon rolls, muffins, and house-made desserts.",
+    "image": "seed/cat-pastries.jpg"
   }
 },
 {
   "model": "products.category",
-  "pk": 3,
+  "pk": 8,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.537Z",
-    "updated_at": "2027-01-01T11:52:58.537Z",
+    "created_at": "2027-01-01T14:30:23.502Z",
+    "updated_at": "2027-01-01T14:33:42.560Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "parent_category": null,
-    "is_parent": false,
-    "name": "sandwich",
-    "slug": "sandwich",
-    "description": "This category is for you if you love burgers and hot dogs",
-    "image": "sandwich.jpg"
+    "is_parent": true,
+    "name": "Artisan Sandwiches",
+    "slug": "sandwiches",
+    "description": "Grilled paninis, juicy burgers, and sourdough brunch plates made to order.",
+    "image": "seed/cat-sandwiches.jpg"
   }
 },
 {
   "model": "products.category",
-  "pk": 4,
+  "pk": 9,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.544Z",
-    "updated_at": "2027-01-01T11:52:58.544Z",
+    "created_at": "2027-01-01T14:30:23.507Z",
+    "updated_at": "2027-01-01T14:33:42.561Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "parent_category": null,
-    "is_parent": false,
-    "name": "pizza",
+    "is_parent": true,
+    "name": "Wood-Fired Pizza",
     "slug": "pizza",
-    "description": "You can't say no to that can you?",
-    "image": "pizza.jpg"
+    "description": "Thin-crust stone-baked pizzas topped with San Marzano sauce and fresh mozzarella.",
+    "image": "seed/cat-pizza.jpg"
   }
 },
 {
   "model": "products.product",
-  "pk": 1,
+  "pk": 16,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.552Z",
-    "updated_at": "2027-01-01T11:52:58.552Z",
+    "created_at": "2027-01-01T14:30:23.508Z",
+    "updated_at": "2027-01-01T14:33:42.562Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "name": "Espresso",
-    "slug": "espresso",
-    "description": "A concentrated coffee beverage brewed by forcing a small amount of nearly boiling water through finely-ground coffee beans.",
-    "unit_price": "3.00",
+    "name": "Double Espresso",
+    "slug": "double-espresso",
+    "description": "Rich, syrupy double shot extracted from our freshly roasted Ethiopian & Colombian house blend with velvety crema.",
+    "unit_price": "3.50",
     "discount": 0,
-    "price": "3.00",
-    "stock": 10,
+    "price": "3.50",
+    "stock": 30,
     "refill_quantity": 0,
-    "rating": "4.50",
+    "rating": "4.85",
     "categories": [
-      1
+      5
     ]
   }
 },
 {
   "model": "products.product",
-  "pk": 2,
+  "pk": 17,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.569Z",
-    "updated_at": "2027-01-01T11:52:58.569Z",
+    "created_at": "2027-01-01T14:30:23.520Z",
+    "updated_at": "2027-01-01T14:33:42.567Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "name": "Americano",
-    "slug": "americano",
-    "description": "Made by diluting espresso with hot water, giving it a similar strength to traditional brewed coffee but with a different flavor profile.",
+    "name": "Classic Americano",
+    "slug": "classic-americano",
+    "description": "Smooth double espresso diluted with filtered hot water for a bold yet balanced cup with cocoa undertones.",
     "unit_price": "4.00",
     "discount": 0,
     "price": "4.00",
-    "stock": 10,
+    "stock": 25,
     "refill_quantity": 0,
-    "rating": "4.50",
+    "rating": "4.65",
     "categories": [
-      1
+      5
     ]
   }
 },
 {
   "model": "products.product",
-  "pk": 3,
+  "pk": 18,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.585Z",
-    "updated_at": "2027-01-01T11:52:58.585Z",
+    "created_at": "2027-01-01T14:30:23.526Z",
+    "updated_at": "2027-01-01T14:33:42.570Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "name": "Latte",
-    "slug": "latte",
-    "description": "A coffee drink made with espresso and steamed milk, often topped with a small amount of milk foam.",
-    "unit_price": "5.00",
-    "discount": 0,
-    "price": "5.00",
-    "stock": 10,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      1
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 4,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.601Z",
-    "updated_at": "2027-01-01T11:52:58.601Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Cappuccino",
-    "slug": "cappuccino",
-    "description": "A coffee drink consisting of espresso, steamed milk, and a layer of frothed milk foam on top.",
-    "unit_price": "7.00",
-    "discount": 0,
-    "price": "7.00",
-    "stock": 10,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      1
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 5,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.616Z",
-    "updated_at": "2027-01-01T11:52:58.616Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Ice Tea",
-    "slug": "ice-tea",
-    "description": "Chilled tea brewed with tea leaves and served over ice. Refreshing and customizable with lemon, mint, or sweeteners. Perfect for cooling down on hot days.",
-    "unit_price": "5.00",
-    "discount": 0,
-    "price": "5.00",
-    "stock": 10,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      1
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 6,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.632Z",
-    "updated_at": "2027-01-01T11:52:58.632Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Classic Hamburger",
-    "slug": "classic-hamburger",
-    "description": "Description: A juicy beef patty served on a toasted sesame seed bun, topped with lettuce, tomato, onion, and pickle slices, with ketchup and mustard.\r\nPrice",
-    "unit_price": "8.00",
-    "discount": 0,
-    "price": "8.00",
+    "name": "Velvety Cappuccino",
+    "slug": "velvety-cappuccino",
+    "description": "Equal parts rich espresso, steamed whole milk, and dense micro-foam finished with artisan latte art.",
+    "unit_price": "5.50",
+    "discount": 10,
+    "price": "4.95",
     "stock": 20,
     "refill_quantity": 0,
-    "rating": "4.50",
+    "rating": "4.90",
     "categories": [
-      3
+      5
     ]
   }
 },
 {
   "model": "products.product",
-  "pk": 7,
+  "pk": 19,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.649Z",
-    "updated_at": "2027-01-01T11:52:58.649Z",
+    "created_at": "2027-01-01T14:30:23.538Z",
+    "updated_at": "2027-01-01T14:33:42.572Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "name": "Cheeseburger Deluxe",
-    "slug": "cheeseburger-deluxe",
-    "description": "Description: Similar to the classic hamburger but with the addition of a slice of melted cheddar cheese over the beef patty, adding a creamy, savory flavor.",
+    "name": "Caramel Latte",
+    "slug": "caramel-latte",
+    "description": "Silky steamed milk poured over house espresso and swirled with slow-simmered salted caramel.",
+    "unit_price": "6.00",
+    "discount": 0,
+    "price": "6.00",
+    "stock": 18,
+    "refill_quantity": 0,
+    "rating": "4.80",
+    "categories": [
+      5
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 20,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.548Z",
+    "updated_at": "2027-01-01T14:33:42.575Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Dark Chocolate Mocha",
+    "slug": "dark-chocolate-mocha",
+    "description": "70% dark Belgian cocoa melted into fresh espresso and topped with steamed milk and whipped cream.",
+    "unit_price": "6.50",
+    "discount": 15,
+    "price": "5.52",
+    "stock": 14,
+    "refill_quantity": 0,
+    "rating": "4.75",
+    "categories": [
+      5
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 21,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.555Z",
+    "updated_at": "2027-01-01T14:33:42.576Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Iced Vanilla Latte",
+    "slug": "iced-vanilla-latte",
+    "description": "Chilled double espresso layered over cold milk, crystal ice, and Madagascar vanilla bean syrup.",
+    "unit_price": "5.75",
+    "discount": 0,
+    "price": "5.75",
+    "stock": 22,
+    "refill_quantity": 0,
+    "rating": "4.80",
+    "categories": [
+      5,
+      6
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 22,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.561Z",
+    "updated_at": "2027-01-01T14:33:42.578Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Iced Matcha Latte",
+    "slug": "iced-matcha-latte",
+    "description": "Ceremonial-grade Uji green matcha hand-whisked and poured over chilled milk and ice.",
+    "unit_price": "6.50",
+    "discount": 10,
+    "price": "5.85",
+    "stock": 15,
+    "refill_quantity": 0,
+    "rating": "4.70",
+    "categories": [
+      6
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 23,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.568Z",
+    "updated_at": "2027-01-01T14:33:42.580Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Citrus Iced Tea",
+    "slug": "citrus-iced-tea",
+    "description": "Cold-brewed Ceylon black tea infused with fresh lemon slices, mint leaves, and light cane syrup.",
+    "unit_price": "4.50",
+    "discount": 0,
+    "price": "4.50",
+    "stock": 24,
+    "refill_quantity": 0,
+    "rating": "4.55",
+    "categories": [
+      6
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 24,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.574Z",
+    "updated_at": "2027-01-01T14:33:42.583Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Wild Berry Smoothie",
+    "slug": "wild-berry-smoothie",
+    "description": "Antioxidant-rich blend of strawberries, blackberries, raspberries, and creamy Greek yogurt.",
+    "unit_price": "6.75",
+    "discount": 0,
+    "price": "6.75",
+    "stock": 4,
+    "refill_quantity": 0,
+    "rating": "4.85",
+    "categories": [
+      6
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 25,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.580Z",
+    "updated_at": "2027-01-01T14:33:44.500Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "French Butter Croissant",
+    "slug": "butter-croissant",
+    "description": "Golden, flaky laminated pastry baked every morning with cultured European butter.",
+    "unit_price": "4.25",
+    "discount": 0,
+    "price": "4.25",
+    "stock": 18,
+    "refill_quantity": 0,
+    "rating": "4.95",
+    "categories": [
+      7
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 26,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.591Z",
+    "updated_at": "2027-01-01T14:33:44.503Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Double Chocolate Muffin",
+    "slug": "double-chocolate-muffin",
+    "description": "Moist Dutch-process cocoa muffin loaded with dark and semi-sweet chocolate chunks.",
+    "unit_price": "4.50",
+    "discount": 10,
+    "price": "4.05",
+    "stock": 16,
+    "refill_quantity": 0,
+    "rating": "4.70",
+    "categories": [
+      7
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 27,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.597Z",
+    "updated_at": "2027-01-01T14:33:49.471Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Glazed Cinnamon Roll",
+    "slug": "glazed-cinnamon-roll",
+    "description": "Warm brioche swirl layered with Ceylon cinnamon brown sugar and vanilla cream-cheese glaze.",
+    "unit_price": "5.00",
+    "discount": 0,
+    "price": "5.00",
+    "stock": 12,
+    "refill_quantity": 0,
+    "rating": "4.90",
+    "categories": [
+      7
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 28,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.604Z",
+    "updated_at": "2027-01-01T14:33:49.474Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Classic Tiramisu",
+    "slug": "classic-tiramisu",
+    "description": "Espresso-soaked savoiardi ladyfingers layered with airy mascarpone cream and dusted cocoa.",
+    "unit_price": "7.50",
+    "discount": 20,
+    "price": "6.00",
+    "stock": 9,
+    "refill_quantity": 0,
+    "rating": "4.95",
+    "categories": [
+      7
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 29,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.611Z",
+    "updated_at": "2027-01-01T14:33:49.477Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Classic Beef Burger",
+    "slug": "classic-beef-burger",
+    "description": "Seared grass-fed beef patty with aged cheddar, crisp lettuce, vine tomato, and house sauce on brioche.",
+    "unit_price": "11.50",
+    "discount": 0,
+    "price": "11.50",
+    "stock": 16,
+    "refill_quantity": 0,
+    "rating": "4.80",
+    "categories": [
+      8
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 30,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.618Z",
+    "updated_at": "2027-01-01T14:33:49.480Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Grilled Chicken Panini",
+    "slug": "grilled-chicken-panini",
+    "description": "Herb-marinated chicken breast, melted mozzarella, roasted red pepper, and basil pesto pressed on ciabatta.",
+    "unit_price": "10.50",
+    "discount": 10,
+    "price": "9.45",
+    "stock": 20,
+    "refill_quantity": 0,
+    "rating": "4.75",
+    "categories": [
+      8
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 31,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.625Z",
+    "updated_at": "2027-01-01T14:33:51.948Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Sourdough Avocado Toast",
+    "slug": "sourdough-avocado-toast",
+    "description": "Toasted country sourdough topped with smashed Hass avocado, poached egg, flaky sea salt, and chili flakes.",
     "unit_price": "9.00",
     "discount": 0,
     "price": "9.00",
-    "stock": 20,
+    "stock": 14,
     "refill_quantity": 0,
-    "rating": "4.50",
+    "rating": "4.70",
     "categories": [
-      3
+      8
     ]
   }
 },
 {
   "model": "products.product",
-  "pk": 8,
+  "pk": 32,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.667Z",
-    "updated_at": "2027-01-01T11:52:58.667Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Hotdog",
-    "slug": "hotdog",
-    "description": "Description: A grilled all-beef hotdog served in a soft bun, topped with ketchup, mustard, relish, and diced onions.",
-    "unit_price": "7.00",
-    "discount": 0,
-    "price": "7.00",
-    "stock": 20,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      3
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 9,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.684Z",
-    "updated_at": "2027-01-01T11:52:58.684Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Chicken Sandwich",
-    "slug": "chicken-sandwich",
-    "description": "Description: Marinated grilled chicken breast served on a toasted bun with lettuce, tomato, red onion, and mayonnaise, offering a lighter option with savory flavor.\r\nPrice",
-    "unit_price": "10.00",
-    "discount": 0,
-    "price": "10.00",
-    "stock": 20,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      3
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 10,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.700Z",
-    "updated_at": "2027-01-01T11:52:58.700Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Kabab Sandwich",
-    "slug": "kabab-sandwich",
-    "description": "Grilled kababs (chicken or beef) seasoned with aromatic spices, served in warm pita bread with lettuce, tomatoes, onions, and creamy tzatziki sauce.\r\nPrice",
-    "unit_price": "10.00",
-    "discount": 0,
-    "price": "10.00",
-    "stock": 20,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      3
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 11,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.716Z",
-    "updated_at": "2027-01-01T11:52:58.716Z",
+    "created_at": "2027-01-01T14:30:23.636Z",
+    "updated_at": "2027-01-01T14:33:51.951Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "name": "Margherita Pizza",
     "slug": "margherita-pizza",
-    "description": "Description: A traditional Italian pizza topped with tomato sauce, fresh mozzarella cheese, basil leaves, and a drizzle of olive oil.",
-    "unit_price": "10.00",
+    "description": "Stone-baked Neapolitan crust with San Marzano tomato sauce, fior di latte mozzarella, fresh basil, and olive oil.",
+    "unit_price": "12.00",
     "discount": 0,
-    "price": "10.00",
-    "stock": 15,
+    "price": "12.00",
+    "stock": 14,
     "refill_quantity": 0,
-    "rating": "4.50",
+    "rating": "4.85",
     "categories": [
-      4
+      9
     ]
   }
 },
 {
   "model": "products.product",
-  "pk": 12,
+  "pk": 33,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.732Z",
-    "updated_at": "2027-01-01T11:52:58.732Z",
+    "created_at": "2027-01-01T14:30:23.642Z",
+    "updated_at": "2027-01-01T14:33:51.953Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "name": "Pepperoni Pizza",
     "slug": "pepperoni-pizza",
-    "description": "Description: A classic favorite topped with tomato sauce, mozzarella cheese, and slices of pepperoni, baked to perfection for a savory and satisfying taste.",
-    "unit_price": "12.00",
-    "discount": 0,
-    "price": "12.00",
-    "stock": 12,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      4
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 13,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.750Z",
-    "updated_at": "2027-01-01T11:52:58.750Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Vegetarian Pizza",
-    "slug": "vegetarian-pizza",
-    "description": "Description: A garden-fresh delight topped with tomato sauce, mozzarella cheese, and an assortment of colorful vegetables such as bell peppers, mushrooms, onions, and olives.",
-    "unit_price": "12.00",
-    "discount": 0,
-    "price": "12.00",
-    "stock": 12,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      4
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 14,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.767Z",
-    "updated_at": "2027-01-01T11:52:58.767Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Supreme Pizza",
-    "slug": "supreme-pizza",
-    "description": "Description: A loaded pizza featuring tomato sauce, mozzarella cheese, pepperoni, sausage, bell peppers, onions, mushrooms, and black olives, offering a hearty and flavorful combination.",
+    "description": "Crisp wood-fired dough layered with rich tomato sauce, mozzarella, and smoky cupped pepperoni.",
     "unit_price": "14.00",
-    "discount": 0,
-    "price": "14.00",
-    "stock": 16,
-    "refill_quantity": 0,
-    "rating": "4.50",
-    "categories": [
-      4
-    ]
-  }
-},
-{
-  "model": "products.product",
-  "pk": 15,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.785Z",
-    "updated_at": "2027-01-01T11:52:58.785Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Chicken Pizza",
-    "slug": "chicken-pizza",
-    "description": "Description: A unique twist on traditional pizza, featuring tangy barbecue sauce, grilled chicken pieces, red onions, cilantro, and mozzarella cheese for a sweet and savory flavor profile.",
-    "unit_price": "13.00",
-    "discount": 0,
-    "price": "13.00",
+    "discount": 15,
+    "price": "11.90",
     "stock": 12,
     "refill_quantity": 0,
-    "rating": "4.50",
+    "rating": "4.90",
     "categories": [
-      4
+      9
     ]
   }
 },
 {
   "model": "products.media",
-  "pk": 1,
+  "pk": 17,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.802Z",
-    "updated_at": "2027-01-01T11:52:58.802Z",
+    "created_at": "2027-01-01T14:30:23.514Z",
+    "updated_at": "2027-01-01T14:33:42.565Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 1,
+    "product": 16,
     "file_type": "image",
-    "file": "espresso.png"
+    "file": "seed/double-espresso-1.jpg"
   }
 },
 {
   "model": "products.media",
-  "pk": 2,
+  "pk": 18,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.811Z",
-    "updated_at": "2027-01-01T11:52:58.811Z",
+    "created_at": "2027-01-01T14:30:23.519Z",
+    "updated_at": "2027-01-01T14:33:42.566Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 2,
+    "product": 16,
     "file_type": "image",
-    "file": "Iced_Americano.jpg"
+    "file": "seed/double-espresso-2.jpg"
   }
 },
 {
   "model": "products.media",
-  "pk": 3,
+  "pk": 19,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.820Z",
-    "updated_at": "2027-01-01T11:52:58.820Z",
+    "created_at": "2027-01-01T14:30:23.525Z",
+    "updated_at": "2027-01-01T14:33:42.568Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 3,
+    "product": 17,
     "file_type": "image",
-    "file": "latte.jpg"
+    "file": "seed/classic-americano-1.jpg"
   }
 },
 {
   "model": "products.media",
-  "pk": 4,
+  "pk": 20,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.829Z",
-    "updated_at": "2027-01-01T11:52:58.829Z",
+    "created_at": "2027-01-01T14:30:23.532Z",
+    "updated_at": "2027-01-01T14:33:42.571Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 4,
+    "product": 18,
     "file_type": "image",
-    "file": "cappuccino.jpg"
+    "file": "seed/velvety-cappuccino-1.jpg"
   }
 },
 {
   "model": "products.media",
+  "pk": 21,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.537Z",
+    "updated_at": "2027-01-01T14:33:42.571Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 18,
+    "file_type": "image",
+    "file": "seed/velvety-cappuccino-2.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 22,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.543Z",
+    "updated_at": "2027-01-01T14:33:42.573Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 19,
+    "file_type": "image",
+    "file": "seed/caramel-latte-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 23,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.547Z",
+    "updated_at": "2027-01-01T14:33:42.574Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 19,
+    "file_type": "image",
+    "file": "seed/caramel-latte-2.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 24,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.554Z",
+    "updated_at": "2027-01-01T14:33:42.576Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 20,
+    "file_type": "image",
+    "file": "seed/dark-chocolate-mocha-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 25,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.560Z",
+    "updated_at": "2027-01-01T14:33:42.577Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 21,
+    "file_type": "image",
+    "file": "seed/iced-vanilla-latte-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 26,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.567Z",
+    "updated_at": "2027-01-01T14:33:42.579Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 22,
+    "file_type": "image",
+    "file": "seed/iced-matcha-latte-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 27,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.573Z",
+    "updated_at": "2027-01-01T14:33:42.582Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 23,
+    "file_type": "image",
+    "file": "seed/citrus-iced-tea-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 28,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.579Z",
+    "updated_at": "2027-01-01T14:33:44.499Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 24,
+    "file_type": "image",
+    "file": "seed/wild-berry-smoothie-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 29,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.585Z",
+    "updated_at": "2027-01-01T14:33:44.502Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 25,
+    "file_type": "image",
+    "file": "seed/butter-croissant-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 30,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.590Z",
+    "updated_at": "2027-01-01T14:33:44.502Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 25,
+    "file_type": "image",
+    "file": "seed/butter-croissant-2.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 31,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.596Z",
+    "updated_at": "2027-01-01T14:33:49.469Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 26,
+    "file_type": "image",
+    "file": "seed/double-chocolate-muffin-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 32,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.603Z",
+    "updated_at": "2027-01-01T14:33:49.473Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 27,
+    "file_type": "image",
+    "file": "seed/glazed-cinnamon-roll-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 33,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.610Z",
+    "updated_at": "2027-01-01T14:33:49.476Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 28,
+    "file_type": "image",
+    "file": "seed/classic-tiramisu-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 34,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.617Z",
+    "updated_at": "2027-01-01T14:33:49.479Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 29,
+    "file_type": "image",
+    "file": "seed/classic-beef-burger-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 35,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.624Z",
+    "updated_at": "2027-01-01T14:33:51.947Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 30,
+    "file_type": "image",
+    "file": "seed/grilled-chicken-panini-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 36,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.630Z",
+    "updated_at": "2027-01-01T14:33:51.950Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 31,
+    "file_type": "image",
+    "file": "seed/sourdough-avocado-toast-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 37,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.635Z",
+    "updated_at": "2027-01-01T14:33:51.950Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 31,
+    "file_type": "image",
+    "file": "seed/sourdough-avocado-toast-2.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 38,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.641Z",
+    "updated_at": "2027-01-01T14:33:51.952Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 32,
+    "file_type": "image",
+    "file": "seed/margherita-pizza-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 39,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.648Z",
+    "updated_at": "2027-01-01T14:33:51.954Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 33,
+    "file_type": "image",
+    "file": "seed/pepperoni-pizza-1.jpg"
+  }
+},
+{
+  "model": "products.media",
+  "pk": 40,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.653Z",
+    "updated_at": "2027-01-01T14:33:51.955Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "product": 33,
+    "file_type": "image",
+    "file": "seed/pepperoni-pizza-2.jpg"
+  }
+},
+{
+  "model": "orders.table",
   "pk": 5,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.837Z",
-    "updated_at": "2027-01-01T11:52:58.837Z",
+    "created_at": "2027-01-01T14:30:23.477Z",
+    "updated_at": "2027-01-01T14:33:39.782Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 4,
-    "file_type": "image",
-    "file": "cappucino2.jpg"
+    "name": "Table 1 (Window)",
+    "capacity": 2,
+    "is_available": true
   }
 },
 {
-  "model": "products.media",
+  "model": "orders.table",
   "pk": 6,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.845Z",
-    "updated_at": "2027-01-01T11:52:58.845Z",
+    "created_at": "2027-01-01T14:30:23.477Z",
+    "updated_at": "2027-01-01T14:33:39.783Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 5,
-    "file_type": "image",
-    "file": "Iced_Tea.jpg"
+    "name": "Table 2 (Window)",
+    "capacity": 2,
+    "is_available": true
   }
 },
 {
-  "model": "products.media",
+  "model": "orders.table",
   "pk": 7,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.854Z",
-    "updated_at": "2027-01-01T11:52:58.854Z",
+    "created_at": "2027-01-01T14:30:23.478Z",
+    "updated_at": "2027-01-01T14:33:39.783Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 6,
-    "file_type": "image",
-    "file": "classic_burger.jpeg"
+    "name": "Table 3 (Lounge)",
+    "capacity": 4,
+    "is_available": true
   }
 },
 {
-  "model": "products.media",
+  "model": "orders.table",
   "pk": 8,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.862Z",
-    "updated_at": "2027-01-01T11:52:58.862Z",
+    "created_at": "2027-01-01T14:30:23.478Z",
+    "updated_at": "2027-01-01T14:33:39.784Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 7,
-    "file_type": "image",
-    "file": "cheeseburger_deluxe.png"
+    "name": "Table 4 (Lounge)",
+    "capacity": 4,
+    "is_available": true
   }
 },
 {
-  "model": "products.media",
+  "model": "orders.table",
   "pk": 9,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.870Z",
-    "updated_at": "2027-01-01T11:52:58.870Z",
+    "created_at": "2027-01-01T14:30:23.479Z",
+    "updated_at": "2027-01-01T14:33:39.784Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 8,
-    "file_type": "image",
-    "file": "hotdog.jpg"
+    "name": "Table 5 (Patio)",
+    "capacity": 6,
+    "is_available": true
   }
 },
 {
-  "model": "products.media",
+  "model": "orders.table",
   "pk": 10,
   "fields": {
-    "created_at": "2027-01-01T11:52:58.879Z",
-    "updated_at": "2027-01-01T11:52:58.879Z",
+    "created_at": "2027-01-01T14:30:23.480Z",
+    "updated_at": "2027-01-01T14:33:39.785Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
-    "product": 9,
-    "file_type": "image",
-    "file": "grilled_chicken_sandwich.jpg"
-  }
-},
-{
-  "model": "products.media",
-  "pk": 11,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.888Z",
-    "updated_at": "2027-01-01T11:52:58.888Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "product": 10,
-    "file_type": "image",
-    "file": "Kebab-Sandwich.jpeg"
-  }
-},
-{
-  "model": "products.media",
-  "pk": 12,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.897Z",
-    "updated_at": "2027-01-01T11:52:58.897Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "product": 11,
-    "file_type": "image",
-    "file": "Margherita_Pizza.jpg"
-  }
-},
-{
-  "model": "products.media",
-  "pk": 13,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.906Z",
-    "updated_at": "2027-01-01T11:52:58.906Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "product": 12,
-    "file_type": "image",
-    "file": "Pepperoni-Pizza-scaled.jpg"
-  }
-},
-{
-  "model": "products.media",
-  "pk": 14,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.916Z",
-    "updated_at": "2027-01-01T11:52:58.916Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "product": 13,
-    "file_type": "image",
-    "file": "veggie-pizza.jpg"
-  }
-},
-{
-  "model": "products.media",
-  "pk": 15,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.926Z",
-    "updated_at": "2027-01-01T11:52:58.926Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "product": 14,
-    "file_type": "image",
-    "file": "Supreme_Pizza.jpg"
-  }
-},
-{
-  "model": "products.media",
-  "pk": 16,
-  "fields": {
-    "created_at": "2027-01-01T11:52:58.935Z",
-    "updated_at": "2027-01-01T11:52:58.935Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "product": 15,
-    "file_type": "image",
-    "file": "Chicken_Pizza.jpg"
-  }
-},
-{
-  "model": "orders.table",
-  "pk": 1,
-  "fields": {
-    "created_at": "2027-01-01T11:53:22.149Z",
-    "updated_at": "2027-01-01T11:53:22.149Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Table 1",
-    "capacity": 4,
-    "is_available": true
-  }
-},
-{
-  "model": "orders.table",
-  "pk": 2,
-  "fields": {
-    "created_at": "2027-01-01T11:53:22.164Z",
-    "updated_at": "2027-01-01T11:53:22.164Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Table 2",
-    "capacity": 4,
-    "is_available": true
-  }
-},
-{
-  "model": "orders.table",
-  "pk": 3,
-  "fields": {
-    "created_at": "2027-01-01T11:53:22.171Z",
-    "updated_at": "2027-01-01T11:53:22.171Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Table 3",
-    "capacity": 4,
-    "is_available": true
-  }
-},
-{
-  "model": "orders.table",
-  "pk": 4,
-  "fields": {
-    "created_at": "2027-01-01T11:53:22.179Z",
-    "updated_at": "2027-01-01T11:53:22.179Z",
-    "deleted_at": null,
-    "restored_at": null,
-    "is_deleted": false,
-    "is_active": true,
-    "name": "Table 4",
-    "capacity": 4,
+    "name": "Table 6 (Bar Counter)",
+    "capacity": 2,
     "is_available": true
   }
 },
@@ -773,13 +1014,13 @@
   "pk": 1,
   "fields": {
     "created_at": "2027-01-01T11:53:22.185Z",
-    "updated_at": "2027-01-01T11:53:22.185Z",
+    "updated_at": "2027-01-01T14:33:39.786Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "name": "Pending",
-    "description": "Order pending"
+    "description": "Order placed and awaiting payment"
   }
 },
 {
@@ -787,13 +1028,41 @@
   "pk": 2,
   "fields": {
     "created_at": "2027-01-01T11:53:22.192Z",
-    "updated_at": "2027-01-01T11:53:22.192Z",
+    "updated_at": "2027-01-01T14:33:39.787Z",
     "deleted_at": null,
     "restored_at": null,
     "is_deleted": false,
     "is_active": true,
     "name": "Completed",
-    "description": "Order completed"
+    "description": "Order fulfilled and completed"
+  }
+},
+{
+  "model": "orders.status",
+  "pk": 3,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.481Z",
+    "updated_at": "2027-01-01T14:33:39.786Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Processing",
+    "description": "Order paid and being prepared"
+  }
+},
+{
+  "model": "orders.status",
+  "pk": 4,
+  "fields": {
+    "created_at": "2027-01-01T14:30:23.482Z",
+    "updated_at": "2027-01-01T14:33:39.787Z",
+    "deleted_at": null,
+    "restored_at": null,
+    "is_deleted": false,
+    "is_active": true,
+    "name": "Cancelled",
+    "description": "Order cancelled"
   }
 }
 ]
