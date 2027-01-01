@@ -1,4 +1,5 @@
 import axios, { AxiosRequestConfig } from "axios";
+import { API_BASE_URL } from "./config";
 
 export interface FetchResponse<T> {
   count: number;
@@ -8,7 +9,7 @@ export interface FetchResponse<T> {
 }
 
 export const axiosInstance = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/v1",
+  baseURL: API_BASE_URL,
 });
 
 class APIClient<T> {

@@ -12,7 +12,7 @@
 | `pages/` | Route views (`LandingPage`, `Layout`, `ErrorPage`, `auth/*`, `product/*`, `order/*`, `profile/*`) |
 | `components/` | Reusable UI & forms (`NavBar`, `ProductGrid`, `ProductCard`, `OrderPreview`, `LoginForm`, `Register*Form`, etc.) |
 | `hooks/` | React Query hooks grouped by domain (`auth/`, `order/`, `product/`, `profile/`, `usePagination.ts`) |
-| `services/` | Axios clients: `apiClient.ts` (public), `privateAPI.ts` & `privateAPIHook.ts` (JWT Bearer + 401 refresh), `privateAPIClient.ts` |
+| `services/` | Axios clients: `config.ts` (`VITE_API_URL`), `apiClient.ts` (public), `privateAPI.ts` (singleton JWT Bearer + 401 refresh), `privateAPIClient.ts` |
 | `store/` | Zustand stores (`authStore`, `cartStore`, `orderStore`, `paymentStore`, `productStore`, `registerStore`); auth & cart persist in `localStorage` (`userInfo`, `cart`) |
 | `entities/` | TypeScript interfaces matching camelCase API responses |
 | `data/` | Legacy fallback mock objects (`cafe.ts`, `categories.ts`, `products.ts`) — keep free of signed URLs |
@@ -21,13 +21,12 @@
 ## API & Media Conventions
 - Backend renders/parses **camelCase** JSON (`accessToken`, `refreshToken`, `unitPrice`, `productId`, `orderItems`).
 - `vite.config.ts` proxies `/media` → `http://127.0.0.1:8000` so relative Django `FileSystemStorage` media URLs load in dev without CORS/404 issues.
-- Public & private API base URL is currently `http://127.0.0.1:8000/api/v1` (moving to `import.meta.env.VITE_API_URL` is tracked in Issue #1).
+- Public & private API base URL reads `import.meta.env.VITE_API_URL` (falling back to `http://127.0.0.1:8000/api/v1`; see `frontend/.env.example`).
 
 ## Commands (run inside `frontend/`)
 - Dev server: `npm run dev` (`http://localhost:5173`)
 - Typecheck + production build: `npm run build` (`tsc && vite build`)
 - Security audit: `npm audit`
 
-## Known Gotchas (Tracked in Issues #1–#4)
-- `services/privateAPIHook.ts` attaches Axios interceptors to a shared `axiosInstance` inside a hook without cleanup (Issue #1).
+## Known Gotchas (Tracked in Issues #2–#4)
 - `ProfileAddressesPage`, `ProfileFavoriteProductsPage`, and `ProfileReviewsPage` are stubs; `ProductDetailPage` and `OrderPayment` cancel/payment flows are incomplete (Issues #2–#4).

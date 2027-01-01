@@ -31,9 +31,3 @@
 - Regenerate **safe** fixture only: `python manage.py dumpdata home products orders.Table orders.Status --indent 2 -o fixture.json`
 - Tests: `python manage.py test`
 - Security audit: `uvx pip-audit -r requirements.txt --no-deps --disable-pip`
-
-## Known Gotchas (Tracked in Issue #1)
-- `core/admin.py` references removed `created_by`/`updated_by` fields.
-- `orders/views.py` `OrderPaymentView` does not filter by `user=request.user` yet.
-- `orders/models.py` `Order.save()` assigns to read-only `@property total_price` when `discount > 0`.
-- `products/views.py` `CategoryViewset` has `lookup_fields = "slug"` typo (should be `lookup_field`).
